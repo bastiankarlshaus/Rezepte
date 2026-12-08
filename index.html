@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#263d32">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kochbuch">
+<meta name="description" content="Deine Vorräte, Rezepte und Einkaufsliste an einem Ort.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mein Kochbuch</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f4ee;--paper:#fffefa;--ink:#24352c;--muted:#6b766e;--green:#315b45;--green2:#e7efe8;--greenink:#315b45;--line:#e4e6dd;--input:#dfe3d9;--red:#a64d43;--redbg:#fff9f8;--redline:#ead3cf;--pill:#f1eee4;--pillink:#74694e;--hero:#52645a;--shadow:0 8px 26px rgba(34,50,39,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#121a16;--paper:#1b2620;--ink:#e6ece7;--muted:#9aa79f;--green:#3f7458;--green2:#22342a;--greenink:#9fd0b2;--line:#2b3a31;--input:#33443a;--red:#e48b80;--redbg:#2a1d1b;--redline:#4a2c28;--pill:#2c2a22;--pillink:#cfc29e;--hero:#b6c4bb;--shadow:0 8px 26px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:contain}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{background:#263d32;color:#fff;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));position:sticky;top:0;z-index:5;box-shadow:0 3px 15px #1c302522}
+.head{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.head .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+h1{font-size:22px;margin:0;font-weight:750;letter-spacing:-.5px}.sub{color:#d5e0d7;font-size:12px;margin-top:3px}
+main{max-width:900px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:var(--muted);padding:10px 14px;border-radius:22px;font-weight:650;min-height:42px}
+nav button.active{background:var(--green);border-color:var(--green);color:#fff}
+nav .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:#d98b4b;color:#fff;font-size:11px;line-height:18px}
+.panel{display:none}.panel.active{display:block}
+.hero{background:var(--green2);border-radius:18px;padding:16px;margin-bottom:14px}.hero h2{margin:0 0 5px;font-size:19px}.hero p{margin:0;color:var(--hero);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;color:var(--ink)}.stat b{display:block;font-size:21px}.stat span{font-size:11px;color:var(--muted)}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 9px;flex-wrap:wrap}.section-title h2{font-size:17px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 2px 8px #24352c08;min-width:0}
+.card h3{margin:0 0 5px;font-size:15px;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:12px}
+.tag{display:inline-block;background:var(--green2);color:var(--greenink);font-size:11px;font-weight:700;border-radius:20px;padding:4px 8px;margin:5px 4px 0 0}
+.tag.warn{background:var(--pill);color:var(--pillink)}.tag.ok{background:var(--green);color:#fff}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.primary{border:0;background:var(--green);color:#fff;padding:11px 14px;border-radius:12px;font-weight:700;min-height:44px}
+.secondary{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 12px;border-radius:11px;font-weight:650;min-height:40px}
+header .secondary{background:#ffffff14;border-color:#ffffff33;color:#fff}
+.small{font-size:12px;padding:7px 10px;min-height:36px}.danger{color:var(--red);border-color:var(--redline);background:var(--redbg)}
+.icon{min-width:40px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6fae8a;outline-offset:2px}
+input,select,textarea{width:100%;border:1px solid var(--input);border-radius:10px;padding:11px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #315b4518}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--green)}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 5px}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row .grow{flex:1}
+.chips{display:flex;gap:6px;overflow:auto;padding:10px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:var(--muted);padding:6px 11px;border-radius:18px;font-size:12px;font-weight:650;min-height:32px}.chip.active{background:var(--green2);border-color:var(--green);color:var(--greenink)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.item.out{opacity:.6}
+.item .details{flex:1;min-width:0}.item strong{font-size:14px;overflow-wrap:anywhere}.item small{display:block;color:var(--muted);font-size:11px}
+.qty{width:110px;padding:8px;font-size:16px;flex:none}
+.group-h{font-size:12px;font-weight:700;color:var(--muted);margin:12px 2px 2px;text-transform:none}
+.empty{padding:25px;text-align:center;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:14px}
+.recipe{cursor:pointer;transition:transform .12s}.recipe:active{transform:scale(.985)}
+.recipe .emoji{font-size:28px;margin-bottom:5px}
+.modal-back{position:fixed;inset:0;background:#0d1612cc;z-index:20;display:none;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.modal-back.show{display:flex}
+.modal{width:min(680px,100%);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--paper);border-radius:20px 20px 14px 14px;padding:18px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 5px;font-size:21px;overflow-wrap:anywhere}.modal .close{float:right;margin-left:8px}
+.ingredient{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ingredient .n{display:flex;gap:7px;align-items:center}.dot{width:9px;height:9px;border-radius:50%;flex:none;background:#c9cfc6}.dot.have{background:#3f9a66}.dot.basic{background:#b7a46b}
+.steps{padding-left:20px}.steps li{margin:8px 0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#263d32;color:#fff;padding:11px 16px;border-radius:30px;font-size:13px;z-index:40;display:none;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.toast button{background:none;border:0;color:#9fd0b2;font-weight:700;margin-left:8px;padding:0}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
+.hidden{display:none!important}
+@media(min-width:650px){main{padding-top:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.modal-back{align-items:center}.modal{border-radius:20px}}
+@media(max-width:390px){.stats{gap:6px}.stat{padding:9px}.stat b{font-size:18px}.qty{width:88px}.sub{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>🥘 Mein Kochbuch</h1><div class="sub">Deine Vorräte. Deine Rezepte. Dein Alltag.</div></div>
+<div class="actions"><button id="installBtn" class="secondary small hidden" type="button">⤓ Installieren</button><button class="secondary small" type="button" id="backupBtn">Backup</button></div></div></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="home" type="button">Übersicht</button><button data-tab="stock" type="button">Vorrat</button><button data-tab="recipes" type="button">Rezepte</button><button data-tab="shopping" type="button">Einkauf<span class="badge hidden" id="shopBadge"></span></button>
+</nav>
+
+<section id="home" class="panel active">
+<div class="hero"><h2>Abends etwas Ordentliches essen.</h2><p>Herzhafte, unkomplizierte Gerichte in etwa 15–20 Minuten. Frische Zutaten kaufst du nur nach Bedarf.</p></div>
+<div class="stats">
+<button class="stat" type="button" data-go="stock"><b id="statStock">0</b><span>Vorratsartikel</span></button>
+<button class="stat" type="button" data-go="recipes"><b id="statRecipes">0</b><span>Rezepte</span></button>
+<button class="stat" type="button" data-go="recipes" data-filter="ready"><b id="statReady">0</b><span>Direkt kochbar</span></button>
+</div>
+<div class="section-title"><h2>Das könntest du kochen</h2><button class="secondary small" type="button" data-go="recipes">Alle Rezepte</button></div>
+<div id="suggestions" class="grid"></div>
+<div class="section-title"><h2>Dein nächster Schritt</h2></div>
+<div class="card"><strong>Vorrat aktuell halten</strong><p class="meta">Wenn du etwas verbrauchst, setze die Menge unter „Vorrat“ auf 0 oder passe sie an. Nach dem Einkauf hakst du die Artikel ab und übernimmst sie mit einem Tipp in den Vorrat. So schlägt dir die App passende Rezepte vor.</p><button class="primary" type="button" data-go="stock">Vorrat ansehen</button></div>
+</section>
+
+<section id="stock" class="panel">
+<div class="hero"><h2>Deine Vorratskammer</h2><p>Mengen und Lagerorte kannst du jederzeit anpassen. Menge „0“ oder leer heißt: aufgebraucht. Ungefähre Startmengen vom Kassenbon bitte bei Bedarf korrigieren.</p></div>
+<div class="row"><input id="stockSearch" type="search" placeholder="Vorrat durchsuchen …" autocomplete="off"><button class="primary" type="button" id="addStockBtn">+ Neu</button></div>
+<div class="chips" id="placeChips"></div>
+<div class="section-title"><h2>Vorhanden</h2><span class="meta" id="stockCount"></span></div><div id="stockList" class="list"></div>
+</section>
+
+<section id="recipes" class="panel">
+<div class="hero"><h2>Deine Rezeptsammlung</h2><p>Gerichte zum Reinbeißen – mit Fleisch, Fisch, Tofu und Gemüse. Eigene Rezepte kannst du ergänzen, bearbeiten oder löschen.</p></div>
+<div class="row"><input id="recipeSearch" type="search" placeholder="Rezepte oder Zutaten suchen …" autocomplete="off"><button class="primary" type="button" id="addRecipeBtn">+ Rezept</button></div>
+<div class="chips" id="recipeChips"></div>
+<div class="section-title"><h2>Alle Rezepte</h2><span class="meta" id="recipeCount"></span></div><div id="recipeList" class="grid"></div>
+</section>
+
+<section id="shopping" class="panel">
+<div class="hero"><h2>Dein Einkaufszettel</h2><p>Fehlende Zutaten aus Rezepten landen hier. Abhaken, einkaufen und die erledigten Artikel direkt in den Vorrat übernehmen.</p></div>
+<div class="row"><input id="shopInput" placeholder="Zutat hinzufügen …" enterkeyhint="done" autocomplete="off"><button class="primary" type="button" id="addShopBtn">+</button></div>
+<div class="section-title"><h2>Zu besorgen</h2><span class="meta" id="shopCount"></span></div>
+<div id="shopList" class="list"></div>
+<div class="btnrow" id="shopActions"><button class="primary" type="button" id="toStockBtn">Erledigte in Vorrat übernehmen</button><button class="secondary" type="button" id="clearCheckedBtn">Erledigte entfernen</button><button class="secondary" type="button" id="copyShopBtn">Liste teilen</button></div>
+</section>
+<footer>Deine Daten werden nur in diesem Browser auf diesem Gerät gespeichert. Bitte regelmäßig ein Backup exportieren.<br><span id="appVersion"></span></footer>
+</main>
+<div class="modal-back" id="modalBack"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const APP_VERSION="V1.1";
+const BASICS=["salz","pfeffer","öl","olivenöl","rapsöl","wasser","gewürze","zucker"];
+const PLACES=["Vorrat","Kühlschrank","Gefrierfach","Frisch","Gewürze & Basics"];
+const initialStock=[
+["Paprika","1 Stück · ca. 358 g","Frisch"],["Zucchini","1 Stück · ca. 160 g","Frisch"],["Hähncheninnenfilet","1 Packung · Menge prüfen","Kühlschrank"],["Feta","1 Packung","Kühlschrank"],["Vollkorn-Tortillas","1 Packung","Vorrat"],["Dinkel-Hörnchen (Bon-Bezeichnung prüfen)","1 Packung?","Vorrat"],["Vollkornprodukt (Bon-Bezeichnung prüfen)","1 Packung?","Vorrat"],["Basmatireis","1 Packung","Vorrat"],["Bio-Couscous","1 Packung","Vorrat"],["Rote Linsen","1 Packung","Vorrat"],["Haferflocken","1 Packung","Vorrat"],["Thunfisch","2 Dosen","Vorrat"],["Mais","1 Dose","Vorrat"],["Kidneybohnen","2 Dosen","Vorrat"],["Kichererbsen-Trio","1 Dose","Vorrat"],["Passierte Tomaten","2 Packungen","Vorrat"],["Räuchertofu","1 Packung · Menge prüfen","Kühlschrank"]
+].map((x,i)=>({id:i+1,name:x[0],qty:x[1],place:x[2]}));
+const initialRecipes=[
+{id:1,name:"Herzhafte Hähnchen-Gemüse-Wraps",emoji:"🌯",category:"Hähnchen",time:20,cal:560,protein:48,ingredients:[["Hähncheninnenfilet","180 g"],["Vollkorn-Tortillas","1–2 Stück"],["Paprika","½–1 Stück"],["Feta","30 g"],["Olivenöl","1 TL"],["Joghurt","2 EL (frisch kaufen)"]],steps:["Hähnchen in Streifen schneiden, würzen und in wenig Öl kräftig anbraten.","Paprika in Streifen schneiden und kurz mitbraten, sodass sie noch Biss hat.","Tortilla kurz erwärmen, mit Hähnchen, Gemüse, Feta und Joghurt füllen und einrollen."]},
+{id:2,name:"Knusprige Räuchertofu-Reis-Pfanne",emoji:"🍚",category:"Vegetarisch / Asiatisch",time:18,cal:520,protein:30,ingredients:[["Räuchertofu","150 g"],["Basmatireis","70 g trocken"],["Paprika","½ Stück"],["Sojasauce","1 EL"],["Sesam","1 TL"],["Frühlingszwiebel","optional, frisch kaufen"]],steps:["Reis nach Packungsangabe kochen oder vorgekochten Reis verwenden.","Tofu trocken tupfen, würfeln und in einer heißen Pfanne knusprig anbraten.","Paprika dazugeben und bissfest braten. Mit Sojasauce abschmecken und mit Reis und Sesam servieren."]},
+{id:3,name:"Hähnchen-Couscous-Bowl mit Feta",emoji:"🥙",category:"Mediterran",time:15,cal:540,protein:47,ingredients:[["Hähncheninnenfilet","160 g"],["Bio-Couscous","70 g"],["Zucchini","½ Stück"],["Feta","35 g"],["Zitrone","etwas Saft (frisch kaufen)"],["Olivenöl","1 TL"]],steps:["Couscous mit heißem Wasser nach Packungsangabe quellen lassen.","Hähnchen würzen und in einer Pfanne braten. Zucchini würfeln und bissfest mitbraten.","Couscous mit Zitronensaft und etwas Olivenöl auflockern. Hähnchen, Gemüse und Feta daraufgeben."]},
+{id:4,name:"Würzige Hähnchen-Tomaten-Pfanne",emoji:"🍅",category:"Deftig",time:20,cal:460,protein:45,ingredients:[["Hähncheninnenfilet","180 g"],["Passierte Tomaten","150 ml"],["Paprika","½ Stück"],["Rote Linsen","30 g"],["Basmatireis","50 g trocken"]],steps:["Reis aufsetzen. Hähnchen würfeln und kräftig anbraten.","Paprika und rote Linsen dazugeben, mit passierten Tomaten und etwas Wasser aufgießen.","Etwa 12–15 Minuten köcheln lassen, bis Linsen und Hähnchen gar sind. Mit Reis servieren."]},
+{id:5,name:"Thunfisch-Mais-Wrap",emoji:"🌮",category:"Fisch",time:10,cal:490,protein:36,ingredients:[["Thunfisch","1 Dose"],["Mais","2 EL"],["Vollkorn-Tortillas","1–2 Stück"],["Joghurt","2 EL (frisch kaufen)"],["Gurke","¼ Stück (frisch kaufen)"],["Senf","1 TL"]],steps:["Thunfisch abtropfen lassen und mit Mais, Joghurt und Senf verrühren.","Gurke würfeln und unterheben. Mit Pfeffer würzen.","In Tortillas füllen und direkt servieren."]},
+{id:6,name:"Kichererbsen-Tomaten-Pfanne mit Feta",emoji:"🍳",category:"Vegetarisch",time:15,cal:510,protein:24,ingredients:[["Kichererbsen-Trio","½–1 Dose"],["Passierte Tomaten","150 ml"],["Paprika","½ Stück"],["Feta","40 g"],["Couscous","60 g"]],steps:["Couscous mit heißem Wasser quellen lassen.","Paprika würfeln und anbraten. Kichererbsen und Tomaten dazugeben und würzen.","Kurz einkochen lassen, Feta darüberbröseln und mit Couscous servieren."]},
+{id:7,name:"Räuchertofu-Tortilla mit knackigem Gemüse",emoji:"🌯",category:"Vegetarisch",time:15,cal:500,protein:29,ingredients:[["Räuchertofu","120–150 g"],["Vollkorn-Tortillas","1–2 Stück"],["Paprika","½ Stück"],["Joghurt","2 EL (frisch kaufen)"],["Salat","eine Handvoll (frisch kaufen)"]],steps:["Tofu in dünne Streifen schneiden und knusprig anbraten.","Paprika in feine Streifen schneiden. Joghurt mit Salz, Pfeffer und Gewürzen verrühren.","Tortilla mit Salat, Paprika, Tofu und Dip füllen."]},
+{id:8,name:"Deftige Kidneybohnen-Hack-Pfanne",emoji:"🥘",category:"Fleisch",time:20,cal:560,protein:43,ingredients:[["Hähnchenhack","150 g (frisch kaufen)"],["Kidneybohnen","½ Dose"],["Mais","2 EL"],["Passierte Tomaten","150 ml"],["Paprika","½ Stück"],["Basmatireis","50 g trocken"]],steps:["Reis kochen. Hähnchenhack in einer Pfanne krümelig und gut durchbraten.","Paprika, Bohnen, Mais und passierte Tomaten dazugeben.","Würzig abschmecken und einige Minuten köcheln lassen. Mit Reis servieren."]}
+];
+
+/* ---------- Speicher ---------- */
+const $=id=>document.getElementById(id);
+function load(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
+let nextId=Date.now();
+const newId=()=>++nextId;
+function normalizeStock(a){return (Array.isArray(a)?a:[]).filter(x=>x&&x.name).map(x=>({id:Number.isFinite(+x.id)&&+x.id>0?+x.id:newId(),name:String(x.name),qty:String(x.qty??""),place:PLACES.includes(x.place)?x.place:(x.place?String(x.place):"Vorrat")}))}
+function normalizeRecipes(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.name).map(r=>({id:Number.isFinite(+r.id)&&+r.id>0?+r.id:newId(),name:String(r.name),emoji:r.emoji||"🍽️",category:String(r.category||""),time:+r.time||0,cal:+r.cal||0,protein:+r.protein||0,ingredients:(Array.isArray(r.ingredients)?r.ingredients:[]).map(i=>Array.isArray(i)?[String(i[0]??""),String(i[1]??"")]:[String(i?.name??i??""),String(i?.amount??"")]).filter(i=>i[0]),steps:(Array.isArray(r.steps)?r.steps:[]).map(String),fav:!!r.fav}))}
+function normalizeShopping(a){return (Array.isArray(a)?a:[]).filter(x=>x&&(x.name||x.item)).map(x=>{const item=x.item||String(x.name).split(" – ")[0];return {id:Number.isFinite(+x.id)&&+x.id>0?+x.id:newId(),item:String(item),amount:String(x.amount??(String(x.name||"").includes(" – ")?String(x.name).split(" – ").slice(1).join(" – "):"")),from:String(x.from||"Manuell hinzugefügt"),done:!!x.done}})}
+function uniqueIds(arr){const seen=new Set();arr.forEach(x=>{if(seen.has(x.id))x.id=newId();seen.add(x.id)});return arr}
+let stock=uniqueIds(normalizeStock(load("cookbook_stock",initialStock)));
+let recipes=uniqueIds(normalizeRecipes(load("cookbook_recipes",initialRecipes)));
+let shopping=uniqueIds(normalizeShopping(load("cookbook_shopping",[])));
+let storageOk=true;
+function save(){try{localStorage.setItem("cookbook_stock",JSON.stringify(stock));localStorage.setItem("cookbook_recipes",JSON.stringify(recipes));localStorage.setItem("cookbook_shopping",JSON.stringify(shopping));storageOk=true}catch(e){if(storageOk)toast("Speichern fehlgeschlagen – Speicher voll oder gesperrt.");storageOk=false}renderAll()}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()}).catch(()=>{})}
+
+/* ---------- Hilfen ---------- */
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function norm(s){return String(s??"").toLowerCase().replace(/\(.*?\)/g,"").replace(/\b(bio|frisch|tk|vollkorn)\b/g,"").replace(/[^a-zäöüß0-9]/g,"")}
+function isEmptyQty(q){q=String(q??"").trim().toLowerCase();return q===""||/^0+([.,]0+)?(\s|$|[a-zäöü])/.test(q)||/^(leer|aufgebraucht|alle|nichts)$/.test(q)}
+function nameMatch(a,b){a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;const s=a.length<b.length?a:b,l=a.length<b.length?b:a;return s.length>=4&&l.includes(s)}
+function findStock(n){return stock.find(x=>nameMatch(x.name,n)&&!isEmptyQty(x.qty))}
+function isBasic(n){return BASICS.includes(norm(n))}
+function isOptional(amount){return /optional/i.test(amount||"")}
+function ingState(i){if(findStock(i[0]))return "have";if(isBasic(i[0]))return "basic";if(isOptional(i[1]))return "optional";return "missing"}
+function recipeStatus(r){const st=r.ingredients.map(i=>({i,s:ingState(i)}));const needed=st.filter(x=>x.s!=="optional");const have=needed.filter(x=>x.s==="have"||x.s==="basic").length;return {have,total:needed.length,missing:st.filter(x=>x.s==="missing"||x.s==="optional").map(x=>x.i),missingRequired:st.filter(x=>x.s==="missing").map(x=>x.i)}}
+function isReady(r){return recipeStatus(r).missingRequired.length===0}
+let toastTimer;
+function toast(s,action){const t=$("toast");t.innerHTML=esc(s)+(action?` <button type="button">${esc(action.label)}</button>`:"");if(action)t.querySelector("button").onclick=()=>{action.fn();t.style.display="none"};t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",action?5000:2400)}
+
+/* ---------- Navigation (inkl. Zurück-Taste unter Android) ---------- */
+let currentTab="home",recipeFilter="all",placeFilter="Alle";
+function switchTab(id,push=true){if(!["home","stock","recipes","shopping"].includes(id))id="home";currentTab=id;document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(push&&location.hash!=="#"+id)history.pushState({tab:id},"","#"+id);window.scrollTo({top:0});renderAll()}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)switchTab(b.dataset.tab)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;if(g.dataset.filter)recipeFilter=g.dataset.filter;switchTab(g.dataset.go)});
+let modalOpen=false;
+function showModal(){$("modalBack").classList.add("show");document.body.style.overflow="hidden";if(!modalOpen){modalOpen=true;history.pushState({modal:true},"",location.hash||"#"+currentTab)}$("modal").scrollTop=0}
+function hideModalUI(){$("modalBack").classList.remove("show");document.body.style.overflow="";modalOpen=false}
+let afterClose=null;
+function closeModal(cb){if(!modalOpen){if(cb)cb();return}hideModalUI();if(history.state&&history.state.modal){afterClose=cb||null;history.back()}else if(cb)cb()}
+window.addEventListener("popstate",()=>{if(modalOpen){hideModalUI();return}const t=(location.hash||"#home").slice(1);switchTab(t,false);if(afterClose){const f=afterClose;afterClose=null;f()}});
+$("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen)closeModal()});
+$("modal").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeModal()});
+const closeBtn=`<button class="secondary small close" type="button" data-close>Schließen</button>`;
+function ask(text,okLabel,fn,danger=true){$("modal").innerHTML=`<h2>Sicher?</h2><p>${esc(text)}</p><div class="dialog-actions"><button class="secondary" type="button" data-close>Abbrechen</button><button class="primary" type="button" id="askOk" ${danger?'style="background:var(--red)"':""}>${esc(okLabel)}</button></div>`;showModal();$("askOk").onclick=()=>closeModal(fn)}
+
+/* ---------- Rendern ---------- */
+function renderAll(){renderHome();renderStock();renderRecipes();renderShopping()}
+function renderHome(){$("statStock").textContent=stock.filter(x=>!isEmptyQty(x.qty)).length;$("statRecipes").textContent=recipes.length;$("statReady").textContent=recipes.filter(isReady).length;
+const ranked=[...recipes].map(r=>({r,s:recipeStatus(r)})).sort((a,b)=>a.s.missingRequired.length-b.s.missingRequired.length||(b.r.fav-a.r.fav)||(b.s.have/b.s.total||0)-(a.s.have/a.s.total||0)).slice(0,4).map(x=>x.r);
+$("suggestions").innerHTML=ranked.map(cardHTML).join("")||'<div class="empty">Noch keine Rezepte vorhanden.</div>'}
+function cardHTML(r){const s=recipeStatus(r),ready=s.missingRequired.length===0;return `<article class="card recipe" data-recipe="${r.id}" tabindex="0"><div class="emoji">${esc(r.emoji||"🍽️")}</div><h3>${r.fav?"★ ":""}${esc(r.name)}</h3><div class="meta">${r.time?r.time+" Min. · ":""}ca. ${r.cal||"–"} kcal · ${r.protein||"–"} g Eiweiß</div>${r.category?`<span class="tag">${esc(r.category)}</span>`:""}<span class="tag ${ready?"ok":"warn"}">${ready?"Alles da":`${s.missingRequired.length} fehlt`}</span></article>`}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-recipe]");if(c)openRecipe(+c.dataset.recipe)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const c=e.target.closest&&e.target.closest("[data-recipe]");if(c)openRecipe(+c.dataset.recipe)}});
+
+function renderStock(){const q=$("stockSearch").value.toLowerCase().trim();
+const places=["Alle",...PLACES.filter(p=>stock.some(x=>x.place===p)),...[...new Set(stock.map(x=>x.place))].filter(p=>!PLACES.includes(p))];
+if(!places.includes(placeFilter))placeFilter="Alle";
+$("placeChips").innerHTML=places.map(p=>`<button type="button" class="chip ${p===placeFilter?"active":""}" data-place="${esc(p)}">${esc(p)}</button>`).join("");
+const arr=stock.filter(x=>(placeFilter==="Alle"||x.place===placeFilter)&&(x.name+" "+x.place).toLowerCase().includes(q)).sort((a,b)=>isEmptyQty(a.qty)-isEmptyQty(b.qty)||a.name.localeCompare(b.name,"de"));
+const out=arr.filter(x=>isEmptyQty(x.qty)).length;
+$("stockCount").textContent=arr.length+" Artikel"+(out?` · ${out} aufgebraucht`:"");
+$("stockList").innerHTML=arr.map(x=>`<div class="item ${isEmptyQty(x.qty)?"out":""}"><div class="details"><strong>${esc(x.name)}</strong><small>${esc(x.place)}${isEmptyQty(x.qty)?" · aufgebraucht":""}</small></div><input class="qty" aria-label="Menge ${esc(x.name)}" value="${esc(x.qty)}" data-qty="${x.id}" enterkeyhint="done"><button class="secondary small icon" type="button" data-edit="${x.id}" aria-label="Bearbeiten">✎</button><button class="secondary small icon danger" type="button" data-del="${x.id}" aria-label="Löschen">×</button></div>`).join("")||'<div class="empty">Hier ist noch nichts eingetragen.</div>'}
+$("stockSearch").addEventListener("input",renderStock);
+$("placeChips").addEventListener("click",e=>{const c=e.target.closest("[data-place]");if(c){placeFilter=c.dataset.place;renderStock()}});
+$("stockList").addEventListener("change",e=>{const i=e.target.closest("[data-qty]");if(i){const x=stock.find(s=>s.id===+i.dataset.qty);if(x){x.qty=i.value.trim();save()}}});
+$("stockList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-qty]"))e.target.blur()});
+$("stockList").addEventListener("click",e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");
+if(ed)openStockForm(stock.find(x=>x.id===+ed.dataset.edit));
+if(del){const x=stock.find(s=>s.id===+del.dataset.del);if(!x)return;const idx=stock.indexOf(x);stock.splice(idx,1);save();toast(`„${x.name}“ gelöscht.`,{label:"Rückgängig",fn:()=>{stock.splice(idx,0,x);save()}})}});
+$("addStockBtn").onclick=()=>openStockForm();
+function openStockForm(x=null){const places=[...new Set([...PLACES,...(x&&x.place?[x.place]:[])])];
+$("modal").innerHTML=`${closeBtn}<h2>${x?"Vorrat bearbeiten":"Vorrat hinzufügen"}</h2><form id="stockForm"><label for="fName">Produkt</label><input id="fName" value="${esc(x?.name||"")}" placeholder="z. B. Hähnchenbrust" required><div class="formgrid"><div><label for="fQty">Menge</label><input id="fQty" value="${esc(x?.qty??"1 Packung")}" placeholder="z. B. 200 g"></div><div><label for="fPlace">Lagerort</label><select id="fPlace">${places.map(p=>`<option ${(x?.place||"Vorrat")===p?"selected":""}>${esc(p)}</option>`).join("")}</select></div></div><p class="meta">Tipp: Mengen kannst du später direkt in der Vorratsliste ändern. „0“ = aufgebraucht.</p><button class="primary" type="submit">Speichern</button></form>`;showModal();
+$("stockForm").onsubmit=e=>{e.preventDefault();const name=$("fName").value.trim();if(!name){toast("Bitte einen Produktnamen eingeben.");return}const data={name,qty:$("fQty").value.trim(),place:$("fPlace").value};
+if(x){Object.assign(x,data)}else{const dup=stock.find(s=>norm(s.name)===norm(name));if(dup){Object.assign(dup,data)}else stock.push({id:newId(),...data})}closeModal();save();toast("Vorrat gespeichert.")};
+if(!x)setTimeout(()=>$("fName").focus(),50)}
+
+function renderRecipes(){const q=$("recipeSearch").value.toLowerCase().trim();
+const filters=[["all","Alle"],["ready","Direkt kochbar"],["fav","★ Favoriten"],["quick","≤ 15 Min."]];
+$("recipeChips").innerHTML=filters.map(f=>`<button type="button" class="chip ${f[0]===recipeFilter?"active":""}" data-rf="${f[0]}">${f[1]}</button>`).join("");
+const arr=recipes.filter(r=>(r.name+" "+r.category+" "+r.ingredients.map(i=>i[0]).join(" ")).toLowerCase().includes(q)).filter(r=>recipeFilter==="ready"?isReady(r):recipeFilter==="fav"?r.fav:recipeFilter==="quick"?(r.time&&r.time<=15):true);
+$("recipeCount").textContent=arr.length+" Rezepte";
+$("recipeList").innerHTML=arr.map(cardHTML).join("")||'<div class="empty">Keine passenden Rezepte.</div>'}
+$("recipeSearch").addEventListener("input",renderRecipes);
+$("recipeChips").addEventListener("click",e=>{const c=e.target.closest("[data-rf]");if(c){recipeFilter=c.dataset.rf;renderRecipes()}});
+$("addRecipeBtn").onclick=()=>openRecipeForm();
+
+function openRecipe(id){const r=recipes.find(x=>x.id===id);if(!r)return;const s=recipeStatus(r);
+const label={have:"vorhanden",basic:"Grundzutat",optional:"optional",missing:"fehlt"};
+$("modal").innerHTML=`${closeBtn}<div style="font-size:32px;margin-top:6px">${esc(r.emoji||"🍽️")}</div><h2>${esc(r.name)}</h2><div class="meta">${r.time?r.time+" Minuten · ":""}ca. ${r.cal||"–"} kcal · ${r.protein||"–"} g Eiweiß${r.category?" · "+esc(r.category):""}</div>
+<p><span class="tag ${s.missingRequired.length?"warn":"ok"}">${s.have}/${s.total} Zutaten vorhanden</span></p>
+<h3>Zutaten</h3>${r.ingredients.map(i=>{const st=ingState(i);return `<div class="ingredient"><span class="n"><span class="dot ${st==="have"?"have":st==="basic"?"basic":""}" title="${label[st]}"></span>${esc(i[0])}</span><strong>${esc(i[1])}</strong></div>`}).join("")}
+<p class="meta">● grün = im Vorrat · ● gelb = Grundzutat (Öl, Salz …)</p>
+<h3 style="margin-top:14px">Zubereitung</h3><ol class="steps">${r.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+${s.missing.length?`<button class="primary" type="button" id="addMissingBtn">${s.missingRequired.length?"Fehlende":"Optionale"} Zutaten auf Einkaufsliste (${s.missing.length})</button>`:`<p><span class="tag ok">Alles laut Vorrat vorhanden</span></p>`}
+<div class="btnrow"><button class="secondary" type="button" id="favBtn">${r.fav?"★ Favorit":"☆ Als Favorit"}</button><button class="secondary" type="button" id="editRecipeBtn">Bearbeiten</button><button class="secondary danger" type="button" id="delRecipeBtn">Löschen</button></div>
+<p class="meta" style="margin-top:12px">Nährwerte sind grobe Schätzungen und hängen von Marken und Portionsgrößen ab.</p>`;showModal();
+if($("addMissingBtn"))$("addMissingBtn").onclick=()=>addMissing(r.id);
+$("favBtn").onclick=()=>{r.fav=!r.fav;save();openRecipe(r.id)};
+$("editRecipeBtn").onclick=()=>openRecipeForm(r.id);
+$("delRecipeBtn").onclick=()=>ask(`„${r.name}“ wirklich löschen?`,"Löschen",()=>{const idx=recipes.indexOf(r);recipes.splice(idx,1);save();toast("Rezept gelöscht.",{label:"Rückgängig",fn:()=>{recipes.splice(idx,0,r);save()}})})}
+function addMissing(id){const r=recipes.find(x=>x.id===id);if(!r)return;const s=recipeStatus(r);let added=0;
+s.missing.forEach(i=>{const ex=shopping.find(x=>norm(x.item)===norm(i[0])&&!x.done);if(ex){if(!ex.from.includes(r.name))ex.from+=", "+r.name}else{shopping.push({id:newId(),item:i[0],amount:i[1],from:r.name,done:false});added++}});
+save();closeModal(()=>switchTab("shopping"));toast(added?`${added} Zutat${added>1?"en":""} übernommen.`:"Schon alles auf der Liste.")}
+function openRecipeForm(id=null){const r=recipes.find(x=>x.id===id);
+$("modal").innerHTML=`${closeBtn}<h2>${r?"Rezept bearbeiten":"Neues Rezept"}</h2><form id="recipeForm"><div class="formgrid" style="grid-template-columns:70px 1fr"><div><label for="rEmoji">Symbol</label><input id="rEmoji" value="${esc(r?.emoji||"🍽️")}" maxlength="4" style="text-align:center"></div><div><label for="rName">Rezeptname</label><input id="rName" value="${esc(r?.name||"")}" placeholder="z. B. Hähnchen-Wrap" required></div></div><div class="formgrid"><div><label for="rCat">Kategorie</label><input id="rCat" value="${esc(r?.category||"")}" placeholder="z. B. Asiatisch"></div><div><label for="rTime">Zeit (Min.)</label><input id="rTime" type="number" inputmode="numeric" min="0" value="${r?.time||20}"></div><div><label for="rCal">kcal pro Portion</label><input id="rCal" type="number" inputmode="numeric" min="0" value="${r?.cal||""}"></div><div><label for="rProtein">Eiweiß (g)</label><input id="rProtein" type="number" inputmode="numeric" min="0" value="${r?.protein||""}"></div></div><label for="rIngredients">Zutaten – eine pro Zeile, Format: Name | Menge</label><textarea id="rIngredients" rows="6" placeholder="Hähnchenbrust | 180 g&#10;Paprika | 1 Stück&#10;Koriander | optional">${esc((r?.ingredients||[]).map(i=>i[0]+" | "+i[1]).join("\n"))}</textarea><label for="rSteps">Zubereitung – ein Schritt pro Zeile</label><textarea id="rSteps" rows="5" placeholder="Hähnchen schneiden und anbraten.">${esc((r?.steps||[]).join("\n"))}</textarea><div class="btnrow"><button class="primary" type="submit">Rezept speichern</button></div></form>`;showModal();
+$("recipeForm").onsubmit=e=>{e.preventDefault();const name=$("rName").value.trim();if(!name){toast("Bitte einen Rezeptnamen eingeben.");return}
+const ingredients=$("rIngredients").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split("|");return [p[0].trim(),p.slice(1).join("|").trim()||"nach Bedarf"]}).filter(i=>i[0]);
+const steps=$("rSteps").value.split("\n").map(x=>x.trim()).filter(Boolean);
+const data={name,emoji:$("rEmoji").value.trim()||"🍽️",category:$("rCat").value.trim(),time:Math.max(0,+$("rTime").value||0),cal:Math.max(0,+$("rCal").value||0),protein:Math.max(0,+$("rProtein").value||0),ingredients,steps};
+let rid;if(r){Object.assign(r,data);rid=r.id}else{rid=newId();recipes.unshift({id:rid,fav:false,...data})}
+save();openRecipe(rid);toast("Rezept gespeichert.")}}
+
+function renderShopping(){const open=shopping.filter(x=>!x.done).length,done=shopping.length-open;
+$("shopBadge").textContent=open;$("shopBadge").classList.toggle("hidden",!open);
+$("shopCount").textContent=shopping.length?`${open} offen · ${done} erledigt`:"";
+const sorted=shopping;
+$("shopList").innerHTML=sorted.map(x=>`<div class="item ${x.done?"out":""}"><input type="checkbox" data-check="${x.id}" ${x.done?"checked":""} aria-label="${esc(x.item)} erledigt"><div class="details" data-toggle="${x.id}"><strong style="${x.done?"text-decoration:line-through":""}">${esc(x.item)}${x.amount?` <span class="meta">– ${esc(x.amount)}</span>`:""}</strong><small>${esc(x.from)}</small></div><button class="secondary small icon danger" type="button" data-sdel="${x.id}" aria-label="Entfernen">×</button></div>`).join("")||'<div class="empty">Dein Einkaufszettel ist leer.</div>';
+$("shopActions").classList.toggle("hidden",!shopping.length);$("toStockBtn").disabled=!done;$("clearCheckedBtn").disabled=!done;$("toStockBtn").style.opacity=done?"":".5";$("clearCheckedBtn").style.opacity=done?"":".5"}
+$("shopList").addEventListener("change",e=>{const c=e.target.closest("[data-check]");if(c){const x=shopping.find(s=>s.id===+c.dataset.check);if(x){x.done=c.checked;save()}}});
+$("shopList").addEventListener("click",e=>{const t=e.target.closest("[data-toggle]");if(t){const x=shopping.find(s=>s.id===+t.dataset.toggle);if(x){x.done=!x.done;save()}}
+const d=e.target.closest("[data-sdel]");if(d){const x=shopping.find(s=>s.id===+d.dataset.sdel);if(!x)return;const idx=shopping.indexOf(x);shopping.splice(idx,1);save();toast(`„${x.item}“ entfernt.`,{label:"Rückgängig",fn:()=>{shopping.splice(idx,0,x);save()}})}});
+function addShop(){const v=$("shopInput").value.trim();if(!v)return;const parts=v.split("|");const item=parts[0].trim(),amount=parts.slice(1).join("|").trim();
+if(shopping.some(x=>!x.done&&norm(x.item)===norm(item))){toast("Steht schon auf der Liste.");$("shopInput").value="";return}
+shopping.push({id:newId(),item,amount,from:"Manuell hinzugefügt",done:false});$("shopInput").value="";save();$("shopInput").focus()}
+$("addShopBtn").onclick=addShop;
+$("shopInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addShop()}});
+$("clearCheckedBtn").onclick=()=>{const before=shopping.slice();shopping=shopping.filter(x=>!x.done);save();toast("Erledigte entfernt.",{label:"Rückgängig",fn:()=>{shopping=before;save()}})};
+$("toStockBtn").onclick=()=>{const done=shopping.filter(x=>x.done);if(!done.length)return;let n=0;
+done.forEach(x=>{const ex=stock.find(s=>nameMatch(s.name,x.item));const qty=/^\d/.test(x.amount)&&!/(el|tl|prise|handvoll)\b/i.test(x.amount)?x.amount.replace(/\s*\(.*?\)\s*/g,"").trim():"1 Packung";
+if(ex){if(isEmptyQty(ex.qty))ex.qty=qty;else ex.qty=ex.qty+" + "+qty}else stock.push({id:newId(),name:x.item,qty,place:"Frisch"});n++});
+shopping=shopping.filter(x=>!x.done);save();toast(`${n} Artikel in den Vorrat übernommen – Mengen bei Bedarf anpassen.`)};
+$("copyShopBtn").onclick=async()=>{const open=shopping.filter(x=>!x.done);if(!open.length){toast("Keine offenen Artikel.");return}
+const text="Einkaufsliste:\n"+open.map(x=>"• "+x.item+(x.amount?" ("+x.amount+")":"")).join("\n");
+try{if(navigator.share){await navigator.share({title:"Einkaufsliste",text});return}}catch(e){if(e.name==="AbortError")return}
+try{await navigator.clipboard.writeText(text);toast("Liste kopiert.")}catch(e){toast("Teilen nicht möglich.")}};
+
+/* ---------- Backup ---------- */
+$("backupBtn").onclick=showBackup;
+function showBackup(){$("modal").innerHTML=`${closeBtn}<h2>Datensicherung</h2><p class="meta">Exportiere Vorräte, Rezepte und Einkaufsliste als Datei. Du kannst sie später auf diesem oder einem anderen Gerät wieder importieren.</p><div class="btnrow"><button class="primary" type="button" id="exportBtn">Backup speichern / teilen</button></div><label for="importFile">Backup-Datei importieren</label><input type="file" id="importFile" accept=".json,application/json,text/plain"><div class="btnrow"><button class="secondary" type="button" id="importBtn">Backup importieren</button></div><p class="meta">Achtung: Der Import ersetzt die aktuellen Daten. Browserdaten können beim Löschen der Website-Daten verloren gehen – exportiere gelegentlich ein Backup.</p><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><button class="secondary danger small" type="button" id="resetBtn">Alles auf Startdaten zurücksetzen</button>`;showModal();
+$("exportBtn").onclick=exportData;$("importBtn").onclick=importData;
+$("resetBtn").onclick=()=>ask("Alle eigenen Daten werden gelöscht und die Startdaten wiederhergestellt. Vorher ein Backup machen!","Zurücksetzen",()=>{stock=normalizeStock(initialStock);recipes=normalizeRecipes(initialRecipes);shopping=[];save();toast("Zurückgesetzt.")})}
+async function exportData(){const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const json=JSON.stringify({app:"mein-kochbuch",version:APP_VERSION,exported:d.toISOString(),stock,recipes,shopping},null,2);
+const fname=`mein-kochbuch-backup-${stamp}.json`;
+try{const file=new File([json],fname,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Kochbuch-Backup"});toast("Backup geteilt.");return}}catch(e){if(e.name==="AbortError")return}
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup gespeichert (Downloads).")}
+function importData(){const f=$("importFile").files[0];if(!f){toast("Bitte zuerst eine Backup-Datei auswählen.");return}const reader=new FileReader();
+reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.stock)||!Array.isArray(d.recipes))throw Error();
+ask(`Backup mit ${d.stock.length} Vorratsartikeln und ${d.recipes.length} Rezepten importieren? Die aktuellen Daten werden ersetzt.`,"Importieren",()=>{stock=uniqueIds(normalizeStock(d.stock));recipes=uniqueIds(normalizeRecipes(d.recipes));shopping=uniqueIds(normalizeShopping(d.shopping));save();toast("Backup importiert.")},false)}catch(e){toast("Datei konnte nicht gelesen werden.")}};reader.readAsText(f)}
+
+/* ---------- Installation & Offline ---------- */
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});
+$("installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;$("installBtn").classList.add("hidden")};
+window.addEventListener("appinstalled",()=>{$("installBtn").classList.add("hidden");toast("App installiert – du findest sie auf dem Startbildschirm.")});
+$("appVersion").textContent="Version "+APP_VERSION;
+if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").then(reg=>{
+reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)toast("Neue Version verfügbar.",{label:"Neu laden",fn:()=>location.reload()})})})}).catch(()=>{})})}
+window.addEventListener("storage",e=>{if(e.key&&e.key.startsWith("cookbook_")){stock=uniqueIds(normalizeStock(load("cookbook_stock",[])));recipes=uniqueIds(normalizeRecipes(load("cookbook_recipes",[])));shopping=uniqueIds(normalizeShopping(load("cookbook_shopping",[])));renderAll()}});
+
+/* ---------- Start ---------- */
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+const startTab=(location.hash||"#home").slice(1);
+history.replaceState({tab:startTab},"",location.hash||"#home");
+switchTab(startTab,false);
+}
+</script>
+</body></html>
