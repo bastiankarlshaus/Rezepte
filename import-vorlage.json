@@ -1,0 +1,95 @@
+{
+  "format": "mein-kochbuch-rezepte",
+  "version": 1,
+  "recipes": [
+    {
+      "id": "kb-000",
+      "title": "Beispiel: Chili con Carne",
+      "source": {
+        "name": "Beispielseite",
+        "url": "https://www.example.com/rezepte/chili-con-carne"
+      },
+      "verification": {
+        "verified": true,
+        "checkedAt": "2026-12-08",
+        "rating": 4.6,
+        "ratingCount": 1250,
+        "note": "Platzhalter – keine echte Quelle"
+      },
+      "category": "Fleisch",
+      "emoji": "🌶️",
+      "servings": 4,
+      "prepTime": 15,
+      "cookTime": 40,
+      "totalTime": 55,
+      "nutrition": {
+        "kcal": 520,
+        "protein": 35,
+        "carbs": 40,
+        "fat": 20,
+        "fiber": 9
+      },
+      "nutritionSource": "laut Quelle",
+      "tags": [
+        "Feierabend",
+        "eiweißreich"
+      ],
+      "ingredients": [
+        {
+          "name": "Rinderhackfleisch",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "name": "Zwiebeln",
+          "amount": 2,
+          "unit": "",
+          "note": "fein gewürfelt"
+        },
+        {
+          "name": "Kidneybohnen",
+          "amount": 1,
+          "unit": "Dose",
+          "note": "abgetropft"
+        },
+        {
+          "name": "Passierte Tomaten",
+          "amount": 400,
+          "unit": "ml"
+        },
+        {
+          "name": "Chiliflocken",
+          "amount": "1-2",
+          "unit": "TL"
+        },
+        {
+          "name": "Koriander",
+          "amount": null,
+          "unit": "",
+          "note": "zum Garnieren",
+          "optional": true
+        },
+        {
+          "name": "Salz",
+          "amount": null,
+          "unit": "",
+          "note": "nach Geschmack"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Zwiebeln würfeln und mit dem Hackfleisch krümelig anbraten.",
+          "minutes": 8
+        },
+        {
+          "text": "Tomaten, Bohnen und Chili zugeben und offen köcheln lassen.",
+          "minutes": 30
+        },
+        {
+          "text": "Mit Salz abschmecken und servieren."
+        }
+      ],
+      "notes": "Schmeckt aufgewärmt am nächsten Tag noch besser."
+    }
+  ]
+}
