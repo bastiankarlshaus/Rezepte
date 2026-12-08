@@ -1,5 +1,5 @@
-// Mein Kochbuch – Service Worker V1.1
-const CACHE_NAME = 'mein-kochbuch-v1.1';
+// Mein Kochbuch – Service Worker V1.2
+const CACHE_NAME = 'mein-kochbuch-v1.2';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', event => {

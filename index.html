@@ -75,6 +75,26 @@ label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10p
 .dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
 .hidden{display:none!important}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.section-title{scroll-margin-top:90px}
+.stars{display:flex;align-items:center;gap:2px}.stars input,.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.stars label{margin:0;font-size:32px;line-height:1;color:var(--line);cursor:pointer;padding:2px 3px;font-weight:400}.stars label.on{color:#e0a43a}.stars .star-txt{margin-left:8px}
+.stars input:focus-visible+label,.seg input:focus-visible+label{outline:3px solid #6fae8a;outline-offset:1px;border-radius:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg label{margin:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 13px;border-radius:11px;font-weight:650;font-size:13px;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.seg input:checked+label{background:var(--green);border-color:var(--green);color:#fff}
+.check{display:flex!important;gap:8px;align-items:center;font-weight:600!important;color:var(--ink)!important;font-size:13px!important;margin:10px 0 0!important}.check input{width:20px;height:20px;flex:none;accent-color:var(--green)}
+.missing-field{outline:2px solid #d98b4b;outline-offset:4px;border-radius:8px}
+.tag.st-untested{background:var(--pill);color:var(--pillink)}.tag.st-pending{background:#f7e2cf;color:#8a4b17}.tag.st-tested{background:var(--green2);color:var(--greenink)}.tag.st-fav{background:#f6e7bf;color:#7a5a0c}.tag.st-replace{background:var(--redbg);color:var(--red);border:1px solid var(--redline)}.tag.st-improve{background:#e3e9f5;color:#3b5585}
+.review-box{background:var(--green2);border-radius:12px;padding:11px 12px;margin:10px 0;font-size:13px}.review-box.warnbox{background:var(--redbg);border:1px solid var(--redline)}
+.review-box .grid2{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:6px}.review-box .notes{white-space:pre-wrap;margin-top:8px;font-style:italic}
+.review-box details{margin-top:8px}.review-box summary{cursor:pointer;font-weight:700}
+.starshow{color:#c98a1e;letter-spacing:1px}
+.choice{display:block;width:100%;text-align:left;margin:7px 0}.choice small{display:block;font-weight:500;opacity:.85;font-size:11px}
+.em{font-size:24px;flex:none;width:30px;text-align:center}
+.item .details[data-recipe]{cursor:pointer}
+@media(max-width:440px){nav{gap:3px}nav button{padding:8px 7px;font-size:12.5px;min-height:40px;flex:1 1 auto}nav .badge{margin-left:3px;min-width:16px;line-height:16px;font-size:10px}}
+@media(max-width:520px){.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){.tag.st-pending{background:#3d2a1a;color:#f0b98a}.tag.st-fav{background:#3a3018;color:#f0d27a}.tag.st-improve{background:#1f2a3d;color:#a9c0ec}}
 @media(min-width:650px){main{padding-top:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.modal-back{align-items:center}.modal{border-radius:20px}}
 @media(max-width:390px){.stats{gap:6px}.stat{padding:9px}.stat b{font-size:18px}.qty{width:88px}.sub{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -85,7 +105,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
 <div class="actions"><button id="installBtn" class="secondary small hidden" type="button">⤓ Installieren</button><button class="secondary small" type="button" id="backupBtn">Backup</button></div></div></header>
 <main>
 <nav id="tabs">
-<button class="active" data-tab="home" type="button">Übersicht</button><button data-tab="stock" type="button">Vorrat</button><button data-tab="recipes" type="button">Rezepte</button><button data-tab="shopping" type="button">Einkauf<span class="badge hidden" id="shopBadge"></span></button>
+<button class="active" data-tab="home" type="button">Start</button><button data-tab="stock" type="button">Vorrat</button><button data-tab="recipes" type="button">Rezepte</button><button data-tab="review" type="button">Prüfung<span class="badge hidden" id="reviewBadge"></span></button><button data-tab="shopping" type="button">Einkauf<span class="badge hidden" id="shopBadge"></span></button>
 </nav>
 
 <section id="home" class="panel active">
@@ -98,6 +118,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
 <div class="section-title"><h2>Das könntest du kochen</h2><button class="secondary small" type="button" data-go="recipes">Alle Rezepte</button></div>
 <div id="suggestions" class="grid"></div>
 <div class="section-title"><h2>Dein nächster Schritt</h2></div>
+<div id="pendingHint"></div>
 <div class="card"><strong>Vorrat aktuell halten</strong><p class="meta">Wenn du etwas verbrauchst, setze die Menge unter „Vorrat“ auf 0 oder passe sie an. Nach dem Einkauf hakst du die Artikel ab und übernimmst sie mit einem Tipp in den Vorrat. So schlägt dir die App passende Rezepte vor.</p><button class="primary" type="button" data-go="stock">Vorrat ansehen</button></div>
 </section>
 
@@ -115,6 +136,12 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
 <div class="section-title"><h2>Alle Rezepte</h2><span class="meta" id="recipeCount"></span></div><div id="recipeList" class="grid"></div>
 </section>
 
+<section id="review" class="panel">
+<div class="hero"><h2>Rezeptprüfung</h2><p>Nach dem Kochen bewerten: Gute Rezepte werden Lieblingsrezepte, mittelmäßige merkst du zum Verbessern vor, schlechte werden archiviert und ersetzt – nichts wird automatisch gelöscht.</p></div>
+<div class="stats four" id="reviewStats"></div>
+<div id="reviewLists"></div>
+</section>
+
 <section id="shopping" class="panel">
 <div class="hero"><h2>Dein Einkaufszettel</h2><p>Fehlende Zutaten aus Rezepten landen hier. Abhaken, einkaufen und die erledigten Artikel direkt in den Vorrat übernehmen.</p></div>
 <div class="row"><input id="shopInput" placeholder="Zutat hinzufügen …" enterkeyhint="done" autocomplete="off"><button class="primary" type="button" id="addShopBtn">+</button></div>
@@ -128,7 +155,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const APP_VERSION="V1.1";
+const APP_VERSION="V1.2";
 const BASICS=["salz","pfeffer","öl","olivenöl","rapsöl","wasser","gewürze","zucker"];
 const PLACES=["Vorrat","Kühlschrank","Gefrierfach","Frisch","Gewürze & Basics"];
 const initialStock=[
@@ -151,7 +178,11 @@ function load(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}
 let nextId=Date.now();
 const newId=()=>++nextId;
 function normalizeStock(a){return (Array.isArray(a)?a:[]).filter(x=>x&&x.name).map(x=>({id:Number.isFinite(+x.id)&&+x.id>0?+x.id:newId(),name:String(x.name),qty:String(x.qty??""),place:PLACES.includes(x.place)?x.place:(x.place?String(x.place):"Vorrat")}))}
-function normalizeRecipes(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.name).map(r=>({id:Number.isFinite(+r.id)&&+r.id>0?+r.id:newId(),name:String(r.name),emoji:r.emoji||"🍽️",category:String(r.category||""),time:+r.time||0,cal:+r.cal||0,protein:+r.protein||0,ingredients:(Array.isArray(r.ingredients)?r.ingredients:[]).map(i=>Array.isArray(i)?[String(i[0]??""),String(i[1]??"")]:[String(i?.name??i??""),String(i?.amount??"")]).filter(i=>i[0]),steps:(Array.isArray(r.steps)?r.steps:[]).map(String),fav:!!r.fav}))}
+const STATUS={untested:{l:"Noch nicht ausprobiert",s:"Neu",i:"○",c:"st-untested"},pending:{l:"Ausprobiert – Bewertung ausstehend",s:"Bewerten",i:"⏳",c:"st-pending"},tested:{l:"Geprüft",s:"Geprüft",i:"✓",c:"st-tested"},fav:{l:"Lieblingsrezept",s:"Lieblingsrezept",i:"★",c:"st-fav"},replace:{l:"Wird ersetzt (archiviert)",s:"Wird ersetzt",i:"↺",c:"st-replace"}};
+const TIME_L={faster:"schneller als angegeben",ok:"passt zur Angabe",slower:"länger als angegeben"},ING_L={ok:"stimmig",partly:"teilweise anpassen",no:"nicht stimmig"},SEAS_L={bland:"zu fad",ok:"ausgewogen",strong:"zu kräftig"};
+const clamp5=n=>Math.min(5,Math.max(1,Math.round(+n)||1));
+function normalizeReviews(a){return (Array.isArray(a)?a:[]).filter(v=>v&&v.taste).map(v=>({id:Number.isFinite(+v.id)&&+v.id>0?+v.id:newId(),date:String(v.date||"").slice(0,10),taste:clamp5(v.taste),ease:clamp5(v.ease),time:TIME_L[v.time]?v.time:"ok",minutes:Math.max(0,Math.round(+v.minutes||0)),ing:ING_L[v.ing]?v.ing:"ok",seas:SEAS_L[v.seas]?v.seas:"ok",again:!!v.again,notes:String(v.notes||"")})).sort((x,y)=>x.date.localeCompare(y.date))}
+function normalizeRecipes(a){return (Array.isArray(a)?a:[]).filter(r=>r&&r.name).map(r=>{const reviews=normalizeReviews(r.reviews);return {id:Number.isFinite(+r.id)&&+r.id>0?+r.id:newId(),name:String(r.name),emoji:r.emoji||"🍽️",category:String(r.category||""),time:+r.time||0,cal:+r.cal||0,protein:+r.protein||0,ingredients:(Array.isArray(r.ingredients)?r.ingredients:[]).map(i=>Array.isArray(i)?[String(i[0]??""),String(i[1]??"")]:[String(i?.name??i??""),String(i?.amount??"")]).filter(i=>i[0]),steps:(Array.isArray(r.steps)?r.steps:[]).map(String),status:STATUS[r.status]?r.status:(r.fav?"fav":reviews.length?"tested":"untested"),improve:!!r.improve,reviews,cooked:Math.max(0,+r.cooked||0),lastCooked:String(r.lastCooked||""),replacedBy:+r.replacedBy||0,archivedAt:String(r.archivedAt||"")}})}
 function normalizeShopping(a){return (Array.isArray(a)?a:[]).filter(x=>x&&(x.name||x.item)).map(x=>{const item=x.item||String(x.name).split(" – ")[0];return {id:Number.isFinite(+x.id)&&+x.id>0?+x.id:newId(),item:String(item),amount:String(x.amount??(String(x.name||"").includes(" – ")?String(x.name).split(" – ").slice(1).join(" – "):"")),from:String(x.from||"Manuell hinzugefügt"),done:!!x.done}})}
 function uniqueIds(arr){const seen=new Set();arr.forEach(x=>{if(seen.has(x.id))x.id=newId();seen.add(x.id)});return arr}
 let stock=uniqueIds(normalizeStock(load("cookbook_stock",initialStock)));
@@ -177,7 +208,7 @@ function toast(s,action){const t=$("toast");t.innerHTML=esc(s)+(action?` <button
 
 /* ---------- Navigation (inkl. Zurück-Taste unter Android) ---------- */
 let currentTab="home",recipeFilter="all",placeFilter="Alle";
-function switchTab(id,push=true){if(!["home","stock","recipes","shopping"].includes(id))id="home";currentTab=id;document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(push&&location.hash!=="#"+id)history.pushState({tab:id},"","#"+id);window.scrollTo({top:0});renderAll()}
+function switchTab(id,push=true){if(!["home","stock","recipes","review","shopping"].includes(id))id="home";currentTab=id;document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(push&&location.hash!=="#"+id)history.pushState({tab:id},"","#"+id);window.scrollTo({top:0});renderAll()}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)switchTab(b.dataset.tab)});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;if(g.dataset.filter)recipeFilter=g.dataset.filter;switchTab(g.dataset.go)});
 let modalOpen=false;
@@ -193,13 +224,25 @@ const closeBtn=`<button class="secondary small close" type="button" data-close>S
 function ask(text,okLabel,fn,danger=true){$("modal").innerHTML=`<h2>Sicher?</h2><p>${esc(text)}</p><div class="dialog-actions"><button class="secondary" type="button" data-close>Abbrechen</button><button class="primary" type="button" id="askOk" ${danger?'style="background:var(--red)"':""}>${esc(okLabel)}</button></div>`;showModal();$("askOk").onclick=()=>closeModal(fn)}
 
 /* ---------- Rendern ---------- */
-function renderAll(){renderHome();renderStock();renderRecipes();renderShopping()}
-function renderHome(){$("statStock").textContent=stock.filter(x=>!isEmptyQty(x.qty)).length;$("statRecipes").textContent=recipes.length;$("statReady").textContent=recipes.filter(isReady).length;
-const ranked=[...recipes].map(r=>({r,s:recipeStatus(r)})).sort((a,b)=>a.s.missingRequired.length-b.s.missingRequired.length||(b.r.fav-a.r.fav)||(b.s.have/b.s.total||0)-(a.s.have/a.s.total||0)).slice(0,4).map(x=>x.r);
-$("suggestions").innerHTML=ranked.map(cardHTML).join("")||'<div class="empty">Noch keine Rezepte vorhanden.</div>'}
-function cardHTML(r){const s=recipeStatus(r),ready=s.missingRequired.length===0;return `<article class="card recipe" data-recipe="${r.id}" tabindex="0"><div class="emoji">${esc(r.emoji||"🍽️")}</div><h3>${r.fav?"★ ":""}${esc(r.name)}</h3><div class="meta">${r.time?r.time+" Min. · ":""}ca. ${r.cal||"–"} kcal · ${r.protein||"–"} g Eiweiß</div>${r.category?`<span class="tag">${esc(r.category)}</span>`:""}<span class="tag ${ready?"ok":"warn"}">${ready?"Alles da":`${s.missingRequired.length} fehlt`}</span></article>`}
-document.addEventListener("click",e=>{const c=e.target.closest("[data-recipe]");if(c)openRecipe(+c.dataset.recipe)});
+function renderAll(){renderHome();renderStock();renderRecipes();renderReview();renderShopping()}
+function active(){return recipes.filter(r=>r.status!=="replace")}
+function isFav(r){return r.status==="fav"}
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function fmtDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");return m?`${m[3]}.${m[2]}.${m[1]}`:"–"}
+function avg(r,k="taste"){return r.reviews.length?r.reviews.reduce((t,v)=>t+v[k],0)/r.reviews.length:0}
+function starStr(n){n=Math.round(n);return "★".repeat(n)+"☆".repeat(5-n)}
+function statusTag(r){const S=STATUS[r.status];return `<span class="tag ${S.c}">${S.i} ${S.s}</span>`+(r.improve&&r.status!=="replace"?`<span class="tag st-improve">✎ Verbessern</span>`:"")}
+function renderHome(){const act=active();$("statStock").textContent=stock.filter(x=>!isEmptyQty(x.qty)).length;$("statRecipes").textContent=act.length;$("statReady").textContent=act.filter(isReady).length;
+const ranked=act.map(r=>({r,s:recipeStatus(r)})).sort((a,b)=>a.s.missingRequired.length-b.s.missingRequired.length||(isFav(b.r)-isFav(a.r))||(avg(b.r)-avg(a.r))||(b.s.have/b.s.total||0)-(a.s.have/a.s.total||0)).slice(0,4).map(x=>x.r);
+$("suggestions").innerHTML=ranked.map(cardHTML).join("")||'<div class="empty">Noch keine Rezepte vorhanden.</div>';
+const pend=act.filter(r=>r.status==="pending");
+$("pendingHint").innerHTML=pend.length?`<div class="card" style="margin-bottom:10px;border-color:#d98b4b"><strong>⏳ ${pend.length===1?"1 Rezept wartet":pend.length+" Rezepte warten"} auf deine Bewertung</strong><p class="meta">${pend.map(r=>esc(r.name)).join(" · ")}</p><div class="btnrow" style="margin-top:4px"><button class="primary" type="button" data-review="${pend[0].id}">Jetzt prüfen</button><button class="secondary" type="button" data-go="review">Zur Übersicht</button></div></div>`:""}
+function cardHTML(r){const s=recipeStatus(r),ready=s.missingRequired.length===0;return `<article class="card recipe" data-recipe="${r.id}" tabindex="0"><div class="emoji">${esc(r.emoji||"🍽️")}</div><h3>${esc(r.name)}</h3><div class="meta">${r.time?r.time+" Min. · ":""}ca. ${r.cal||"–"} kcal · ${r.protein||"–"} g Eiweiß</div>${r.reviews.length?`<div class="meta starshow" aria-label="Geschmack ${avg(r).toFixed(1)} von 5">${starStr(avg(r))}</div>`:""}${statusTag(r)}<span class="tag ${ready?"ok":"warn"}">${ready?"Alles da":`${s.missingRequired.length} fehlt`}</span></article>`}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-recipe]");if(c){e.preventDefault();openRecipe(+c.dataset.recipe)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"){const c=e.target.closest&&e.target.closest("[data-recipe]");if(c)openRecipe(+c.dataset.recipe)}});
+document.addEventListener("click",e=>{const rv=e.target.closest("[data-review]");if(rv){openReview(+rv.dataset.review);return}
+const rs=e.target.closest("[data-restore]");if(rs){restoreRecipe(+rs.dataset.restore);return}
+const j=e.target.closest("[data-jump]");if(j){const t=$(j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth"})}});
 
 function renderStock(){const q=$("stockSearch").value.toLowerCase().trim();
 const places=["Alle",...PLACES.filter(p=>stock.some(x=>x.place===p)),...[...new Set(stock.map(x=>x.place))].filter(p=>!PLACES.includes(p))];
@@ -224,40 +267,121 @@ if(x){Object.assign(x,data)}else{const dup=stock.find(s=>norm(s.name)===norm(nam
 if(!x)setTimeout(()=>$("fName").focus(),50)}
 
 function renderRecipes(){const q=$("recipeSearch").value.toLowerCase().trim();
-const filters=[["all","Alle"],["ready","Direkt kochbar"],["fav","★ Favoriten"],["quick","≤ 15 Min."]];
+const filters=[["all","Alle"],["ready","Direkt kochbar"],["fav","★ Favoriten"],["untested","Ungeprüft"],["improve","✎ Verbessern"],["quick","≤ 15 Min."]];
+if(!filters.some(f=>f[0]===recipeFilter))recipeFilter="all";
 $("recipeChips").innerHTML=filters.map(f=>`<button type="button" class="chip ${f[0]===recipeFilter?"active":""}" data-rf="${f[0]}">${f[1]}</button>`).join("");
-const arr=recipes.filter(r=>(r.name+" "+r.category+" "+r.ingredients.map(i=>i[0]).join(" ")).toLowerCase().includes(q)).filter(r=>recipeFilter==="ready"?isReady(r):recipeFilter==="fav"?r.fav:recipeFilter==="quick"?(r.time&&r.time<=15):true);
-$("recipeCount").textContent=arr.length+" Rezepte";
+const arr=active().filter(r=>(r.name+" "+r.category+" "+r.ingredients.map(i=>i[0]).join(" ")).toLowerCase().includes(q)).filter(r=>recipeFilter==="ready"?isReady(r):recipeFilter==="fav"?isFav(r):recipeFilter==="untested"?!r.reviews.length:recipeFilter==="improve"?r.improve:recipeFilter==="quick"?(r.time&&r.time<=15):true);
+const arch=recipes.length-active().length;
+$("recipeCount").textContent=arr.length+" Rezepte"+(arch?` · ${arch} archiviert`:"");
 $("recipeList").innerHTML=arr.map(cardHTML).join("")||'<div class="empty">Keine passenden Rezepte.</div>'}
 $("recipeSearch").addEventListener("input",renderRecipes);
 $("recipeChips").addEventListener("click",e=>{const c=e.target.closest("[data-rf]");if(c){recipeFilter=c.dataset.rf;renderRecipes()}});
-$("addRecipeBtn").onclick=()=>openRecipeForm();
+$("addRecipeBtn").onclick=()=>openRecipeForm(null);
 
-function openRecipe(id){const r=recipes.find(x=>x.id===id);if(!r)return;const s=recipeStatus(r);
-const label={have:"vorhanden",basic:"Grundzutat",optional:"optional",missing:"fehlt"};
+function reviewSummaryHTML(r){if(!r.reviews.length)return `<div class="review-box"><strong>Noch nicht geprüft.</strong> ${r.status==="pending"?`Gekocht am ${fmtDate(r.lastCooked)} – jetzt bewerten!`:"Nach dem Kochen kannst du das Rezept hier bewerten."}</div>`;
+const v=r.reviews[r.reviews.length-1],n=r.reviews.length;
+const older=r.reviews.slice(0,-1).reverse().map(o=>`<div style="padding:6px 0;border-top:1px solid var(--line)"><b>${fmtDate(o.date)}</b> · Geschmack <span class="starshow">${starStr(o.taste)}</span> · Einfachheit ${o.ease}/5 · ${o.again?"wieder kochen":"nicht wieder"}${o.notes?`<div class="notes">„${esc(o.notes)}“</div>`:""}</div>`).join("");
+return `<div class="review-box"><strong>Letzte Prüfung · ${fmtDate(v.date)}</strong><div class="grid2"><span>Geschmack</span><span class="starshow">${starStr(v.taste)}</span><span>Einfachheit</span><span class="starshow">${starStr(v.ease)}</span><span>Zeitaufwand</span><span>${TIME_L[v.time]}${v.minutes?` (${v.minutes} Min.)`:""}</span><span>Zutaten/Mengen</span><span>${ING_L[v.ing]}</span><span>Würzung</span><span>${SEAS_L[v.seas]}</span><span>Wieder kochen</span><span><b>${v.again?"Ja":"Nein"}</b></span></div>${v.notes?`<div class="notes">„${esc(v.notes)}“</div>`:""}${n>1?`<details><summary>Alle Prüfungen (${n}) · Ø Geschmack ${avg(r).toFixed(1).replace(".",",")}</summary>${older}</details>`:""}${r.cooked?`<div class="meta" style="margin-top:6px">${r.cooked}× gekocht</div>`:""}</div>`}
+function setStatus(r,st){r.status=st;if(st==="replace"){r.archivedAt=today();r.improve=false}else r.archivedAt=""}
+function openRecipe(id){const r=recipes.find(x=>x.id===id);if(!r)return;const s=recipeStatus(r),archived=r.status==="replace";
+const repl=r.replacedBy&&recipes.find(x=>x.id===r.replacedBy);
 $("modal").innerHTML=`${closeBtn}<div style="font-size:32px;margin-top:6px">${esc(r.emoji||"🍽️")}</div><h2>${esc(r.name)}</h2><div class="meta">${r.time?r.time+" Minuten · ":""}ca. ${r.cal||"–"} kcal · ${r.protein||"–"} g Eiweiß${r.category?" · "+esc(r.category):""}</div>
-<p><span class="tag ${s.missingRequired.length?"warn":"ok"}">${s.have}/${s.total} Zutaten vorhanden</span></p>
-<h3>Zutaten</h3>${r.ingredients.map(i=>{const st=ingState(i);return `<div class="ingredient"><span class="n"><span class="dot ${st==="have"?"have":st==="basic"?"basic":""}" title="${label[st]}"></span>${esc(i[0])}</span><strong>${esc(i[1])}</strong></div>`}).join("")}
+<p>${statusTag(r)}<span class="tag ${s.missingRequired.length?"warn":"ok"}">${s.have}/${s.total} Zutaten vorhanden</span></p>
+${archived?`<div class="review-box warnbox"><strong>↺ Archiviert – wird ersetzt</strong><br>Seit ${fmtDate(r.archivedAt)}. ${repl?`Ersetzt durch <a href="#" data-recipe="${repl.id}">${esc(repl.name)}</a>.`:"Noch kein Ersatzrezept angelegt."} Archivierte Rezepte erscheinen nicht in Vorschlägen und der Rezeptliste.<div class="btnrow"><button class="primary small" type="button" id="replaceNewBtn">Ersatzrezept anlegen</button><button class="secondary small" type="button" data-restore="${r.id}">Wiederherstellen</button></div></div>`:""}
+${reviewSummaryHTML(r)}
+${archived?"":`<div class="btnrow"><button class="primary" type="button" data-review="${r.id}">✓ Rezept prüfen</button><button class="secondary" type="button" id="cookedBtn">🍳 Heute gekocht</button></div>`}
+<h3 style="margin-top:16px">Zutaten</h3>${r.ingredients.map(i=>{const st=ingState(i);return `<div class="ingredient"><span class="n"><span class="dot ${st==="have"?"have":st==="basic"?"basic":""}"></span>${esc(i[0])}</span><strong>${esc(i[1])}</strong></div>`}).join("")}
 <p class="meta">● grün = im Vorrat · ● gelb = Grundzutat (Öl, Salz …)</p>
 <h3 style="margin-top:14px">Zubereitung</h3><ol class="steps">${r.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
-${s.missing.length?`<button class="primary" type="button" id="addMissingBtn">${s.missingRequired.length?"Fehlende":"Optionale"} Zutaten auf Einkaufsliste (${s.missing.length})</button>`:`<p><span class="tag ok">Alles laut Vorrat vorhanden</span></p>`}
-<div class="btnrow"><button class="secondary" type="button" id="favBtn">${r.fav?"★ Favorit":"☆ Als Favorit"}</button><button class="secondary" type="button" id="editRecipeBtn">Bearbeiten</button><button class="secondary danger" type="button" id="delRecipeBtn">Löschen</button></div>
+${archived?"":s.missing.length?`<button class="primary" type="button" id="addMissingBtn">${s.missingRequired.length?"Fehlende":"Optionale"} Zutaten auf Einkaufsliste (${s.missing.length})</button>`:`<p><span class="tag ok">Alles laut Vorrat vorhanden</span></p>`}
+<label for="statusSel" style="margin-top:16px">Status</label><select id="statusSel">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${r.status===k?"selected":""}>${v.i} ${v.l}</option>`).join("")}</select>
+<div class="btnrow">${archived?"":`<button class="secondary" type="button" id="improveBtn">${r.improve?"✎ Vormerkung entfernen":"✎ Zur Verbesserung vormerken"}</button>`}<button class="secondary" type="button" id="editRecipeBtn">Bearbeiten</button><button class="secondary danger" type="button" id="delRecipeBtn">Löschen</button></div>
 <p class="meta" style="margin-top:12px">Nährwerte sind grobe Schätzungen und hängen von Marken und Portionsgrößen ab.</p>`;showModal();
 if($("addMissingBtn"))$("addMissingBtn").onclick=()=>addMissing(r.id);
-$("favBtn").onclick=()=>{r.fav=!r.fav;save();openRecipe(r.id)};
+if($("cookedBtn"))$("cookedBtn").onclick=()=>{r.cooked++;r.lastCooked=today();if(r.status==="untested")r.status="pending";save();openRecipe(r.id);toast("Als gekocht vermerkt.",{label:"Jetzt prüfen",fn:()=>openReview(r.id)})};
+if($("improveBtn"))$("improveBtn").onclick=()=>{r.improve=!r.improve;save();openRecipe(r.id);toast(r.improve?"Zur Verbesserung vorgemerkt.":"Vormerkung entfernt.")};
+if($("replaceNewBtn"))$("replaceNewBtn").onclick=()=>openRecipeForm(null,r.id);
+$("statusSel").onchange=e=>{setStatus(r,e.target.value);save();openRecipe(r.id);toast("Status: "+STATUS[r.status].l)};
 $("editRecipeBtn").onclick=()=>openRecipeForm(r.id);
-$("delRecipeBtn").onclick=()=>ask(`„${r.name}“ wirklich löschen?`,"Löschen",()=>{const idx=recipes.indexOf(r);recipes.splice(idx,1);save();toast("Rezept gelöscht.",{label:"Rückgängig",fn:()=>{recipes.splice(idx,0,r);save()}})})}
+$("delRecipeBtn").onclick=()=>ask(`„${r.name}“ endgültig löschen? Bewertungen und Anmerkungen gehen dabei verloren.${archived?"":" Tipp: Über den Status „Wird ersetzt“ kannst du es stattdessen archivieren."}`,"Löschen",()=>{const idx=recipes.indexOf(r);recipes.splice(idx,1);save();toast("Rezept gelöscht.",{label:"Rückgängig",fn:()=>{recipes.splice(idx,0,r);save()}})})}
+function restoreRecipe(id){const r=recipes.find(x=>x.id===id);if(!r)return;setStatus(r,r.reviews.length?"tested":"untested");save();if(modalOpen)openRecipe(r.id);toast("Rezept wiederhergestellt.")}
 function addMissing(id){const r=recipes.find(x=>x.id===id);if(!r)return;const s=recipeStatus(r);let added=0;
 s.missing.forEach(i=>{const ex=shopping.find(x=>norm(x.item)===norm(i[0])&&!x.done);if(ex){if(!ex.from.includes(r.name))ex.from+=", "+r.name}else{shopping.push({id:newId(),item:i[0],amount:i[1],from:r.name,done:false});added++}});
 save();closeModal(()=>switchTab("shopping"));toast(added?`${added} Zutat${added>1?"en":""} übernommen.`:"Schon alles auf der Liste.")}
-function openRecipeForm(id=null){const r=recipes.find(x=>x.id===id);
-$("modal").innerHTML=`${closeBtn}<h2>${r?"Rezept bearbeiten":"Neues Rezept"}</h2><form id="recipeForm"><div class="formgrid" style="grid-template-columns:70px 1fr"><div><label for="rEmoji">Symbol</label><input id="rEmoji" value="${esc(r?.emoji||"🍽️")}" maxlength="4" style="text-align:center"></div><div><label for="rName">Rezeptname</label><input id="rName" value="${esc(r?.name||"")}" placeholder="z. B. Hähnchen-Wrap" required></div></div><div class="formgrid"><div><label for="rCat">Kategorie</label><input id="rCat" value="${esc(r?.category||"")}" placeholder="z. B. Asiatisch"></div><div><label for="rTime">Zeit (Min.)</label><input id="rTime" type="number" inputmode="numeric" min="0" value="${r?.time||20}"></div><div><label for="rCal">kcal pro Portion</label><input id="rCal" type="number" inputmode="numeric" min="0" value="${r?.cal||""}"></div><div><label for="rProtein">Eiweiß (g)</label><input id="rProtein" type="number" inputmode="numeric" min="0" value="${r?.protein||""}"></div></div><label for="rIngredients">Zutaten – eine pro Zeile, Format: Name | Menge</label><textarea id="rIngredients" rows="6" placeholder="Hähnchenbrust | 180 g&#10;Paprika | 1 Stück&#10;Koriander | optional">${esc((r?.ingredients||[]).map(i=>i[0]+" | "+i[1]).join("\n"))}</textarea><label for="rSteps">Zubereitung – ein Schritt pro Zeile</label><textarea id="rSteps" rows="5" placeholder="Hähnchen schneiden und anbraten.">${esc((r?.steps||[]).join("\n"))}</textarea><div class="btnrow"><button class="primary" type="submit">Rezept speichern</button></div></form>`;showModal();
-$("recipeForm").onsubmit=e=>{e.preventDefault();const name=$("rName").value.trim();if(!name){toast("Bitte einen Rezeptnamen eingeben.");return}
+function openRecipeForm(id=null,replaceFor=null){const r=recipes.find(x=>x.id===id),old=replaceFor?recipes.find(x=>x.id===replaceFor):null,base=r||old;
+const lastNote=base&&base.reviews.length?[...base.reviews].reverse().find(v=>v.notes):null;
+$("modal").innerHTML=`${closeBtn}<h2>${r?"Rezept bearbeiten":old?"Ersatzrezept anlegen":"Neues Rezept"}</h2>${old?`<div class="review-box">Ersatz für <b>${esc(old.name)}</b>. Das alte Rezept bleibt archiviert und wird mit diesem verknüpft.</div>`:""}${lastNote?`<div class="review-box"><b>Deine Anmerkung vom ${fmtDate(lastNote.date)}:</b><div class="notes">„${esc(lastNote.notes)}“</div></div>`:""}<form id="recipeForm"><div class="formgrid" style="grid-template-columns:70px 1fr"><div><label for="rEmoji">Symbol</label><input id="rEmoji" value="${esc(base?.emoji||"🍽️")}" maxlength="4" style="text-align:center"></div><div><label for="rName">Rezeptname</label><input id="rName" value="${esc(r?.name||"")}" placeholder="z. B. Hähnchen-Wrap" required></div></div><div class="formgrid"><div><label for="rCat">Kategorie</label><input id="rCat" value="${esc(base?.category||"")}" placeholder="z. B. Asiatisch"></div><div><label for="rTime">Zeit (Min.)</label><input id="rTime" type="number" inputmode="numeric" min="0" value="${base?.time||20}"></div><div><label for="rCal">kcal pro Portion</label><input id="rCal" type="number" inputmode="numeric" min="0" value="${r?.cal||""}"></div><div><label for="rProtein">Eiweiß (g)</label><input id="rProtein" type="number" inputmode="numeric" min="0" value="${r?.protein||""}"></div></div><label for="rIngredients">Zutaten – eine pro Zeile, Format: Name | Menge</label><textarea id="rIngredients" rows="6" placeholder="Hähnchenbrust | 180 g&#10;Paprika | 1 Stück&#10;Koriander | optional">${esc((r?.ingredients||[]).map(i=>i[0]+" | "+i[1]).join("\n"))}</textarea><label for="rSteps">Zubereitung – ein Schritt pro Zeile</label><textarea id="rSteps" rows="5" placeholder="Hähnchen schneiden und anbraten.">${esc((r?.steps||[]).join("\n"))}</textarea>${r&&r.improve?`<label class="check"><input type="checkbox" id="rImproved" checked> Verbesserung umgesetzt – Vormerkung entfernen und neu testen</label>`:""}<div class="btnrow"><button class="primary" type="submit">Rezept speichern</button></div></form>`;showModal();
+$("recipeForm").onsubmit=e=>{e.preventDefault();const name=$("rName").value.trim();if(!name){toast("Bitte einen Rezeptnamen eingeben.");$("rName").focus();return}
 const ingredients=$("rIngredients").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split("|");return [p[0].trim(),p.slice(1).join("|").trim()||"nach Bedarf"]}).filter(i=>i[0]);
 const steps=$("rSteps").value.split("\n").map(x=>x.trim()).filter(Boolean);
 const data={name,emoji:$("rEmoji").value.trim()||"🍽️",category:$("rCat").value.trim(),time:Math.max(0,+$("rTime").value||0),cal:Math.max(0,+$("rCal").value||0),protein:Math.max(0,+$("rProtein").value||0),ingredients,steps};
-let rid;if(r){Object.assign(r,data);rid=r.id}else{rid=newId();recipes.unshift({id:rid,fav:false,...data})}
-save();openRecipe(rid);toast("Rezept gespeichert.")}}
+let rid,msg="Rezept gespeichert.";if(r){Object.assign(r,data);rid=r.id;if($("rImproved")&&$("rImproved").checked){r.improve=false;if(r.status!=="fav")r.status="untested";msg="Gespeichert – bitte beim nächsten Kochen neu prüfen."}}
+else{rid=newId();recipes.unshift({id:rid,status:"untested",improve:false,reviews:[],cooked:0,lastCooked:"",replacedBy:0,archivedAt:"",...data});if(old){old.replacedBy=rid;if(old.status!=="replace")setStatus(old,"replace");msg="Ersatzrezept angelegt."}}
+save();openRecipe(rid);toast(msg)}}
+
+/* ---------- Rezeptprüfung ---------- */
+function starsField(n,label){return `<div data-group="${n}"><label>${label}</label><div class="stars" role="radiogroup" aria-label="${label}">${[1,2,3,4,5].map(i=>`<input type="radio" name="${n}" id="rv_${n}${i}" value="${i}"><label for="rv_${n}${i}" title="${i} von 5" aria-label="${i} von 5">★</label>`).join("")}<span class="meta star-txt"></span></div></div>`}
+function segField(n,label,opts){return `<div data-group="${n}"><label>${label}</label><div class="seg" role="radiogroup" aria-label="${label}">${opts.map(o=>`<input type="radio" name="${n}" id="rv_${n}_${o[0]}" value="${o[0]}"><label for="rv_${n}_${o[0]}">${o[1]}</label>`).join("")}</div></div>`}
+const REQ=[["taste","Geschmack"],["ease","Einfachheit"],["time","Zeitaufwand"],["ing","Zutaten & Mengen"],["seas","Würzung"],["again","Wieder kochen"]];
+function openReview(id){const r=recipes.find(x=>x.id===id);if(!r)return;
+$("modal").innerHTML=`${closeBtn}<h2>Rezeptprüfung</h2><div class="meta">${esc(r.emoji)} ${esc(r.name)}${r.reviews.length?` · ${r.reviews.length}× bereits geprüft`:""}</div><form id="reviewForm" novalidate>
+<label for="rvDate">Gekocht am</label><input type="date" id="rvDate" value="${r.status==="pending"&&r.lastCooked?r.lastCooked:today()}" max="${today()}">
+${starsField("taste","Geschmack")}${starsField("ease","Einfachheit der Zubereitung")}
+${segField("time",`Zeitaufwand – angegeben sind ${r.time||"–"} Min.`,[["faster","Schneller"],["ok","Passt"],["slower","Länger"]])}
+<div class="formgrid"><div><label for="rvMinutes">Tatsächlich gebraucht (Min.)</label><input id="rvMinutes" type="number" inputmode="numeric" min="1" placeholder="optional"></div><div style="align-self:end"><label class="check"><input type="checkbox" id="rvApplyTime"> Zeit im Rezept übernehmen</label></div></div>
+${segField("ing","Zutaten und Mengen stimmig?",[["ok","Ja, stimmig"],["partly","Teilweise"],["no","Nein"]])}
+${segField("seas","Würzung ausreichend und ausgewogen?",[["bland","Zu fad"],["ok","Ausgewogen"],["strong","Zu kräftig"]])}
+${segField("again","Würdest du das Rezept wieder kochen?",[["yes","Ja"],["no","Nein"]])}
+<label for="rvNotes">Persönliche Anmerkungen</label><textarea id="rvNotes" rows="4" placeholder="z. B. mehr Knoblauch, Reis vorher aufsetzen, Portion zu klein …"></textarea>
+<div class="btnrow"><button class="primary" type="submit">Bewertung speichern</button></div></form>`;showModal();
+const f=$("reviewForm");
+f.addEventListener("change",e=>{const g=e.target.closest("[data-group]");if(g)g.classList.remove("missing-field");
+if(e.target.closest(".stars")){const box=e.target.closest(".stars"),v=+e.target.value;box.querySelectorAll("label").forEach((l,i)=>l.classList.toggle("on",i<v));box.querySelector(".star-txt").textContent=v+" von 5"}});
+$("rvMinutes").addEventListener("input",()=>{const m=+$("rvMinutes").value;if(!m||!r.time)return;const k=m<r.time-2?"faster":m>r.time+2?"slower":"ok";const el=$("rv_time_"+k);if(el){el.checked=true;el.closest("[data-group]").classList.remove("missing-field")}$("rvApplyTime").checked=k!=="ok"});
+f.onsubmit=e=>{e.preventDefault();const val=n=>{const x=f.querySelector(`input[name="${n}"]:checked`);return x?x.value:null};
+const missing=REQ.filter(([n])=>!val(n));f.querySelectorAll("[data-group]").forEach(g=>g.classList.toggle("missing-field",missing.some(([n])=>n===g.dataset.group)));
+if(missing.length){toast("Bitte noch bewerten: "+missing.map(x=>x[1]).join(", "));f.querySelector(`[data-group="${missing[0][0]}"]`).scrollIntoView({behavior:"smooth",block:"center"});return}
+const date=($("rvDate").value||today()).slice(0,10),minutes=Math.max(0,Math.round(+$("rvMinutes").value||0));
+const v={id:newId(),date,taste:+val("taste"),ease:+val("ease"),time:val("time"),minutes,ing:val("ing"),seas:val("seas"),again:val("again")==="yes",notes:$("rvNotes").value.trim()};
+r.reviews.push(v);r.reviews.sort((x,y)=>x.date.localeCompare(y.date));
+if(r.status==="untested")r.cooked++;if(date>(r.lastCooked||""))r.lastCooked=date;
+if(minutes&&$("rvApplyTime").checked)r.time=minutes;
+if(r.status==="untested"||r.status==="pending")r.status="tested";
+save();showVerdict(r,v)}}
+function verdict(v){if(!v.again||v.taste<=2)return "bad";if(v.taste>=4&&v.seas==="ok"&&v.ing!=="no")return "good";return "mid"}
+function showVerdict(r,v){const vd=verdict(v);
+const head={good:["🎉 Starkes Rezept!","Geschmack und Umsetzung passen – ideal als Lieblingsrezept."],mid:["👍 Solide, mit Luft nach oben","Merke es für einen Verbesserungsversuch vor. Deine Anmerkungen siehst du beim Bearbeiten wieder."],bad:["👎 Das hat nicht überzeugt","Markiere es als „Wird ersetzt“. Es wird nur archiviert, nicht gelöscht – du kannst es jederzeit wiederherstellen."]}[vd];
+const rec={good:"fav",mid:"improve",bad:"replace"}[vd];
+const opts=[["fav","★ Als Lieblingsrezept markieren","Erscheint bevorzugt in deinen Vorschlägen"],["improve","✎ Zur Verbesserung vormerken","Bleibt aktiv, landet in der Liste „Verbessern“"],["tested","✓ Nur als geprüft speichern","Bewertung bleibt gespeichert, keine weitere Markierung"],["replace","↺ Wird ersetzt – archivieren","Verschwindet aus Vorschlägen, wird nicht gelöscht"]].sort((a,b)=>(b[0]===rec)-(a[0]===rec));
+$("modal").innerHTML=`${closeBtn}<div style="font-size:30px;margin-top:6px">${esc(r.emoji)}</div><h2>${head[0]}</h2><p class="meta">${esc(r.name)} · Geschmack ${v.taste}/5 · Einfachheit ${v.ease}/5 · ${v.again?"wieder kochen":"nicht wieder kochen"}</p><p>${head[1]}</p>
+${opts.map(o=>`<button type="button" class="choice ${o[0]===rec?"primary":"secondary"} ${o[0]==="replace"&&o[0]!==rec?"danger":""}" data-choice="${o[0]}">${o[1]}${o[0]===rec?" · empfohlen":""}<small>${o[2]}</small></button>`).join("")}
+${vd!=="good"?`<button type="button" class="choice secondary" id="editNowBtn">✏️ Rezept jetzt überarbeiten<small>Mit deiner Anmerkung als Hilfe</small></button>`:""}`;
+$("modal").querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>applyChoice(r,b.dataset.choice));
+if($("editNowBtn"))$("editNowBtn").onclick=()=>{r.improve=true;save();openRecipeForm(r.id)};
+$("modal").scrollTop=0}
+function applyChoice(r,c){if(c==="fav"){setStatus(r,"fav");r.improve=false}else if(c==="improve"){if(r.status!=="fav")setStatus(r,"tested");r.improve=true}else if(c==="tested"){setStatus(r,"tested");r.improve=false}else setStatus(r,"replace");
+save();closeModal(()=>{if(c==="replace")toast("Archiviert unter „Wird ersetzt“.",{label:"Ersatz anlegen",fn:()=>openRecipeForm(null,r.id)});else toast({fav:"Als Lieblingsrezept markiert.",improve:"Zur Verbesserung vorgemerkt.",tested:"Bewertung gespeichert."}[c])})}
+
+function renderReview(){const act=active(),unt=act.filter(r=>!r.reviews.length),pend=unt.filter(r=>r.status==="pending"),never=unt.filter(r=>r.status!=="pending"),
+tested=recipes.filter(r=>r.reviews.length&&r.status!=="replace").sort((a,b)=>avg(b)-avg(a)||a.name.localeCompare(b.name,"de")),favs=recipes.filter(isFav),impr=act.filter(r=>r.improve),repl=recipes.filter(r=>r.status==="replace");
+$("reviewBadge").textContent=pend.length;$("reviewBadge").classList.toggle("hidden",!pend.length);
+const st=[["rv-untested",unt.length,"Ungeprüft"],["rv-tested",recipes.filter(r=>r.reviews.length).length,"Getestet"],["rv-fav",favs.length,"Favoriten"],["rv-replace",repl.length,"Wird ersetzt"]];
+$("reviewStats").innerHTML=st.map(x=>`<button class="stat" type="button" data-jump="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></button>`).join("");
+const row=(r,mode)=>{const last=r.reviews[r.reviews.length-1];let sub;
+if(mode==="improve")sub=last&&last.notes?"„"+esc(last.notes.length>90?last.notes.slice(0,90)+"…":last.notes)+"“":"Noch keine Anmerkung";
+else if(last)sub=`<span class="starshow">${starStr(avg(r))}</span> · ${r.reviews.length}× geprüft · zuletzt ${fmtDate(last.date)}${last.again?"":" · nicht wieder"}`;
+else if(r.status==="pending")sub=`Gekocht am ${fmtDate(r.lastCooked)} – Bewertung ausstehend`;
+else sub=`${r.time?r.time+" Min.":""}${r.category?" · "+esc(r.category):""}`;
+if(mode==="replace")sub=`Archiviert seit ${fmtDate(r.archivedAt)}${r.replacedBy&&recipes.some(x=>x.id===r.replacedBy)?" · Ersatz vorhanden":" · noch kein Ersatz"}`;
+const btn=mode==="replace"?`<button class="secondary small" type="button" data-restore="${r.id}">Wiederherstellen</button>`:`<button class="${r.status==="pending"?"primary":"secondary"} small" type="button" data-review="${r.id}">Prüfen</button>`;
+return `<div class="item"><span class="em">${esc(r.emoji)}</span><div class="details" data-recipe="${r.id}"><strong>${esc(r.name)}</strong><small>${sub}</small></div>${btn}</div>`};
+const sec=(id,title,arr,mode,empty,hint="")=>`<div class="section-title" id="${id}"><h2>${title}</h2><span class="meta">${arr.length}</span></div>${hint?`<p class="meta" style="margin:-4px 2px 8px">${hint}</p>`:""}<div class="list">${arr.map(r=>row(r,mode)).join("")||`<div class="empty">${empty}</div>`}</div>`;
+$("reviewLists").innerHTML=(pend.length?sec("rv-pending","⏳ Gekocht – Bewertung ausstehend",pend,"",""):"")
++sec("rv-untested","○ Noch nicht ausprobiert",never,"","Alle Rezepte wurden schon ausprobiert.","Tipp: Im Rezept „Heute gekocht“ tippen – dann erinnert dich die App an die Bewertung.")
++sec("rv-improve","✎ Zur Verbesserung vorgemerkt",impr,"improve","Nichts vorgemerkt.")
++sec("rv-fav","★ Lieblingsrezepte",favs,"","Noch keine Favoriten – gute Bewertungen landen hier.")
++sec("rv-tested","✓ Getestet",tested,"","Noch kein Rezept geprüft.")
++sec("rv-replace","↺ Wird ersetzt – Archiv",repl,"replace","Keine archivierten Rezepte.","Archivierte Rezepte bleiben mit allen Bewertungen erhalten, tauchen aber nicht mehr in Vorschlägen und der Rezeptliste auf.")}
 
 function renderShopping(){const open=shopping.filter(x=>!x.done).length,done=shopping.length-open;
 $("shopBadge").textContent=open;$("shopBadge").classList.toggle("hidden",!open);
