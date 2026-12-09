@@ -39,7 +39,7 @@ nav .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;bor
 .tag{display:inline-block;background:var(--green2);color:var(--greenink);font-size:11px;font-weight:700;border-radius:20px;padding:4px 8px;margin:5px 4px 0 0}
 .tag.warn{background:var(--pill);color:var(--pillink)}.tag.ok{background:var(--green);color:#fff}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
-.primary{border:0;background:var(--green);color:#fff;padding:11px 14px;border-radius:12px;font-weight:700;min-height:44px}
+.primary{border:0;background:var(--green);color:#fff;padding:11px 14px;border-radius:12px;font-weight:700;min-height:44px;white-space:nowrap}
 .secondary{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 12px;border-radius:11px;font-weight:650;min-height:40px}
 header .secondary{background:#ffffff14;border-color:#ffffff33;color:#fff}
 .small{font-size:12px;padding:7px 10px;min-height:36px}.danger{color:var(--red);border-color:var(--redline);background:var(--redbg)}
@@ -56,7 +56,7 @@ label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10p
 .item{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 .item.out{opacity:.6}
 .item .details{flex:1;min-width:0}.item strong{font-size:14px;overflow-wrap:anywhere}.item small{display:block;color:var(--muted);font-size:11px}
-.qty{width:110px;padding:8px;font-size:16px;flex:none}
+.qtybox{display:flex;gap:4px;flex:none}.qtyn{width:64px;padding:8px 6px;font-size:16px;text-align:right}.qtyn:disabled{opacity:.6}.unitsel{width:96px;padding:8px 4px;font-size:15px}
 .group-h{font-size:12px;font-weight:700;color:var(--muted);margin:12px 2px 2px;text-transform:none}
 .empty{padding:25px;text-align:center;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:14px}
 .recipe{cursor:pointer;transition:transform .12s}.recipe:active{transform:scale(.985)}
@@ -96,7 +96,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
 @media(max-width:520px){.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-color-scheme:dark){.tag.st-pending{background:#3d2a1a;color:#f0b98a}.tag.st-fav{background:#3a3018;color:#f0d27a}.tag.st-improve{background:#1f2a3d;color:#a9c0ec}}
 @media(min-width:650px){main{padding-top:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.modal-back{align-items:center}.modal{border-radius:20px}}
-@media(max-width:390px){.stats{gap:6px}.stat{padding:9px}.stat b{font-size:18px}.qty{width:88px}.sub{display:none}}
+@media(max-width:390px){.stats{gap:6px}.stat{padding:9px}.stat b{font-size:18px}.qtyn{width:54px}.unitsel{width:84px}.sub{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -123,7 +123,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
 </section>
 
 <section id="stock" class="panel">
-<div class="hero"><h2>Deine Vorratskammer</h2><p>Mengen und Lagerorte kannst du jederzeit anpassen. Menge „0“ oder leer heißt: aufgebraucht. Ungefähre Startmengen vom Kassenbon bitte bei Bedarf korrigieren.</p></div>
+<div class="hero"><h2>Deine Vorratskammer</h2><p>Menge als Zahl (auch 0,5) und Einheit direkt in der Liste ändern. 0 heißt aufgebraucht, „vorhanden“ für Öl, Gewürze &amp; Co. Zum Bearbeiten auf den Namen tippen.</p></div>
 <div class="row"><input id="stockSearch" type="search" placeholder="Vorrat durchsuchen …" autocomplete="off"><button class="primary" type="button" id="addStockBtn">+ Neu</button></div>
 <div class="chips" id="placeChips"></div>
 <div class="section-title"><h2>Vorhanden</h2><span class="meta" id="stockCount"></span></div><div id="stockList" class="list"></div>
@@ -155,7 +155,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 5px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const APP_VERSION="V1.3";
+const APP_VERSION="V1.4";
 const BASICS=["salz","pfeffer","öl","olivenöl","rapsöl","wasser","gewürze","zucker"];
 const PLACES=["Vorrat","Kühlschrank","Gefrierfach","Frisch","Gewürze & Basics"];
 const initialStock=[
@@ -177,7 +177,19 @@ const $=id=>document.getElementById(id);
 function load(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
 let nextId=Date.now();
 const newId=()=>++nextId;
-function normalizeStock(a){return (Array.isArray(a)?a:[]).filter(x=>x&&x.name).map(x=>({id:Number.isFinite(+x.id)&&+x.id>0?+x.id:newId(),name:String(x.name),qty:String(x.qty??""),place:PLACES.includes(x.place)?x.place:(x.place?String(x.place):"Vorrat")}))}
+const STOCK_UNITS=["Stück","g","kg","ml","l","Packung","Dose","Becher","Glas","Flasche","Bund","Beutel","Tüte","Tube","Knolle","Zehe","EL","TL","vorhanden"];
+const STOCK_UNIT_MAP={"Dosen":"Dose","Packungen":"Packung","Päckchen":"Packung","Gläser":"Glas","Zehen":"Zehe","Knollen":"Knolle","Stange":"Stück","Stangen":"Stück","Kopf":"Stück","Scheibe":"Stück","Scheiben":"Stück","cl":"ml","dl":"ml"};
+function stockUnitOf(u){u=String(u||"").trim();if(!u)return "";if(STOCK_UNITS.includes(u))return u;if(STOCK_UNIT_MAP[u])return STOCK_UNIT_MAP[u];const lu=u.toLowerCase();return STOCK_UNITS.find(x=>x.toLowerCase()===lu)||""}
+function fmtQty(n){if(n==null||!Number.isFinite(+n))return "";return String(Math.round(+n*1000)/1000).replace(".",",")}
+function parseQtyInput(v){v=String(v??"").trim();if(!v)return 0;const n=toNum(v.replace(/\s/g,""));return n==null||n<0?null:n}
+function legacyStockQty(text){const t=String(text??"").trim();if(!t||/^(leer|aufgebraucht|alle|nichts)$/i.test(t))return {qty:0,unit:"Stück",note:""};
+const l=parseLead(t.replace(/\?/g,""));let qty=l.qty,unit=stockUnitOf(l.unit),rest=[l.rest.replace(/^[·\-–,\s]+/,""),...l.notes].filter(Boolean).join(", ");
+if(!unit&&qty!=null){const w=/^([A-Za-zÄÖÜäöüß]+)/.exec(l.rest);const u2=w&&stockUnitOf(w[1]);if(u2){unit=u2;rest=l.rest.slice(w[0].length).replace(/^[·\-–,\s]+/,"").trim()}}
+if(qty==null)return {qty:null,unit:"vorhanden",note:t};if(!unit)unit="Stück";if(qty===0)return {qty:0,unit,note:""};return {qty,unit,note:(rest+(/\?/.test(t)?" (prüfen)":"")).trim()}}
+function normalizeStock(a){return (Array.isArray(a)?a:[]).filter(x=>x&&x.name).map(x=>{let qty,unit,note=String(x.note??"");
+if(typeof x.qty==="number"||x.qty===null&&x.unit){qty=x.qty;unit=stockUnitOf(x.unit)||"Stück"}else{const m=legacyStockQty(x.qty);qty=m.qty;unit=m.unit;note=[note,m.note].filter(Boolean).join(", ")}
+if(unit!=="vorhanden")qty=Number.isFinite(+qty)&&+qty>0?+qty:0;else qty=null;
+return {id:Number.isFinite(+x.id)&&+x.id>0?+x.id:newId(),name:String(x.name),qty,unit,note,place:PLACES.includes(x.place)?x.place:(x.place?String(x.place):"Vorrat")}})}
 /* ---------- Mengen, Einheiten, Quellen ---------- */
 const FRAC={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3,"⅛":.125};
 const UNIT_MAP={tbsp:"EL",tsp:"TL",el:"EL",tl:"TL","el.":"EL","tl.":"TL",stk:"Stück","stk.":"Stück","pck.":"Packung","pkg.":"Packung",msp:"Msp.",gramm:"g",kilogramm:"kg",liter:"l",milliliter:"ml",prisen:"Prise",tassen:"Tasse"};
@@ -237,9 +249,10 @@ if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().t
 /* ---------- Hilfen ---------- */
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function norm(s){return String(s??"").toLowerCase().replace(/\(.*?\)/g,"").replace(/\b(bio|frisch|tk|vollkorn)\b/g,"").replace(/[^a-zäöüß0-9]/g,"")}
-function isEmptyQty(q){q=String(q??"").trim().toLowerCase();return q===""||/^0+([.,]0+)?(\s|$|[a-zäöü])/.test(q)||/^(leer|aufgebraucht|alle|nichts)$/.test(q)}
+function isOut(x){return x.unit!=="vorhanden"&&!(x.qty>0)}
+function stockText(x){return x.unit==="vorhanden"?"vorhanden":isOut(x)?"aufgebraucht":fmtQty(x.qty)+" "+x.unit}
 function nameMatch(a,b){a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;const s=a.length<b.length?a:b,l=a.length<b.length?b:a;return s.length>=4&&l.includes(s)}
-function findStock(n){return stock.find(x=>nameMatch(x.name,n)&&!isEmptyQty(x.qty))}
+function findStock(n){return stock.find(x=>nameMatch(x.name,n)&&!isOut(x))}
 function isBasic(n){return BASICS.includes(norm(n))}
 function isOptional(note){return /optional/i.test(note||"")}
 function ingState(i){if(findStock(i.name))return "have";if(isBasic(i.name))return "basic";if(isOptional(i.note))return "optional";return "missing"}
@@ -274,7 +287,7 @@ function fmtDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");return m?`${m
 function avg(r,k="taste"){return r.reviews.length?r.reviews.reduce((t,v)=>t+v[k],0)/r.reviews.length:0}
 function starStr(n){n=Math.round(n);return "★".repeat(n)+"☆".repeat(5-n)}
 function statusTag(r){const S=STATUS[r.status];return `<span class="tag ${S.c}">${S.i} ${S.s}</span>`+(r.improve&&r.status!=="replace"?`<span class="tag st-improve">✎ Verbessern</span>`:"")}
-function renderHome(){const act=active();$("statStock").textContent=stock.filter(x=>!isEmptyQty(x.qty)).length;$("statRecipes").textContent=act.length;$("statReady").textContent=act.filter(isReady).length;
+function renderHome(){const act=active();$("statStock").textContent=stock.filter(x=>!isOut(x)).length;$("statRecipes").textContent=act.length;$("statReady").textContent=act.filter(isReady).length;
 const ranked=act.map(r=>({r,s:recipeStatus(r)})).sort((a,b)=>a.s.missingRequired.length-b.s.missingRequired.length||(isFav(b.r)-isFav(a.r))||(avg(b.r)-avg(a.r))||(b.s.have/b.s.total||0)-(a.s.have/a.s.total||0)).slice(0,4).map(x=>x.r);
 $("suggestions").innerHTML=ranked.map(cardHTML).join("")||'<div class="empty">Noch keine Rezepte vorhanden.</div>';
 const pend=act.filter(r=>r.status==="pending");
@@ -286,25 +299,31 @@ document.addEventListener("click",e=>{const rv=e.target.closest("[data-review]")
 const rs=e.target.closest("[data-restore]");if(rs){restoreRecipe(+rs.dataset.restore);return}
 const j=e.target.closest("[data-jump]");if(j){const t=$(j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth"})}});
 
-function renderStock(){const q=$("stockSearch").value.toLowerCase().trim();
+function renderStock(){const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("#stockList [data-qty]"))ae.blur();const q=$("stockSearch").value.toLowerCase().trim();
 const places=["Alle",...PLACES.filter(p=>stock.some(x=>x.place===p)),...[...new Set(stock.map(x=>x.place))].filter(p=>!PLACES.includes(p))];
 if(!places.includes(placeFilter))placeFilter="Alle";
 $("placeChips").innerHTML=places.map(p=>`<button type="button" class="chip ${p===placeFilter?"active":""}" data-place="${esc(p)}">${esc(p)}</button>`).join("");
-const arr=stock.filter(x=>(placeFilter==="Alle"||x.place===placeFilter)&&(x.name+" "+x.place).toLowerCase().includes(q)).sort((a,b)=>isEmptyQty(a.qty)-isEmptyQty(b.qty)||a.name.localeCompare(b.name,"de"));
-const out=arr.filter(x=>isEmptyQty(x.qty)).length;
+const arr=stock.filter(x=>(placeFilter==="Alle"||x.place===placeFilter)&&(x.name+" "+x.place+" "+x.note).toLowerCase().includes(q)).sort((a,b)=>isOut(a)-isOut(b)||a.name.localeCompare(b.name,"de"));
+const out=arr.filter(isOut).length;
 $("stockCount").textContent=arr.length+" Artikel"+(out?` · ${out} aufgebraucht`:"");
-$("stockList").innerHTML=arr.map(x=>`<div class="item ${isEmptyQty(x.qty)?"out":""}"><div class="details"><strong>${esc(x.name)}</strong><small>${esc(x.place)}${isEmptyQty(x.qty)?" · aufgebraucht":""}</small></div><input class="qty" aria-label="Menge ${esc(x.name)}" value="${esc(x.qty)}" data-qty="${x.id}" enterkeyhint="done"><button class="secondary small icon" type="button" data-edit="${x.id}" aria-label="Bearbeiten">✎</button><button class="secondary small icon danger" type="button" data-del="${x.id}" aria-label="Löschen">×</button></div>`).join("")||'<div class="empty">Hier ist noch nichts eingetragen.</div>'}
+$("stockList").innerHTML=arr.map(x=>`<div class="item ${isOut(x)?"out":""}"><div class="details" data-edit="${x.id}" role="button" tabindex="0"><strong>${esc(x.name)}</strong><small>${esc(x.place)}${x.note?" · "+esc(x.note):""}${isOut(x)?" · aufgebraucht":""}</small></div><div class="qtybox"><input class="qtyn" type="text" inputmode="decimal" autocomplete="off" aria-label="Menge ${esc(x.name)}" value="${x.unit==="vorhanden"?"":fmtQty(x.qty)}" placeholder="${x.unit==="vorhanden"?"✓":"0"}" ${x.unit==="vorhanden"?"disabled":""} data-qty="${x.id}" enterkeyhint="done"><select class="unitsel" aria-label="Einheit ${esc(x.name)}" data-unit="${x.id}">${STOCK_UNITS.map(u=>`<option ${u===x.unit?"selected":""}>${u}</option>`).join("")}</select></div><button class="secondary small icon danger" type="button" data-del="${x.id}" aria-label="Löschen">×</button></div>`).join("")||'<div class="empty">Hier ist noch nichts eingetragen.</div>'}
 $("stockSearch").addEventListener("input",renderStock);
 $("placeChips").addEventListener("click",e=>{const c=e.target.closest("[data-place]");if(c){placeFilter=c.dataset.place;renderStock()}});
-$("stockList").addEventListener("change",e=>{const i=e.target.closest("[data-qty]");if(i){const x=stock.find(s=>s.id===+i.dataset.qty);if(x){x.qty=i.value.trim();save()}}});
-$("stockList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-qty]"))e.target.blur()});
+$("stockList").addEventListener("change",e=>{const i=e.target.closest("[data-qty]"),u=e.target.closest("[data-unit]");
+if(i){const x=stock.find(s=>s.id===+i.dataset.qty);if(!x)return;const n=parseQtyInput(i.value);if(n==null){toast("Bitte eine Zahl eingeben, z. B. 1,5");i.value=fmtQty(x.qty);return}x.qty=n;save()}
+if(u){const x=stock.find(s=>s.id===+u.dataset.unit);if(!x)return;const qi=u.closest(".item").querySelector("[data-qty]");if(qi&&!qi.disabled){const n0=parseQtyInput(qi.value);if(n0!=null)x.qty=n0}const old=x.unit;x.unit=u.value;if(x.unit==="vorhanden")x.qty=null;else if(old==="vorhanden")x.qty=1;save()}});
+$("stockList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-qty]"))e.target.blur();if(e.key==="Enter"&&e.target.matches("[data-edit]"))openStockForm(stock.find(x=>x.id===+e.target.dataset.edit))});
+$("stockList").addEventListener("focusin",e=>{if(e.target.matches("[data-qty]"))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
 $("stockList").addEventListener("click",e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");
 if(ed)openStockForm(stock.find(x=>x.id===+ed.dataset.edit));
 if(del){const x=stock.find(s=>s.id===+del.dataset.del);if(!x)return;const idx=stock.indexOf(x);stock.splice(idx,1);save();toast(`„${x.name}“ gelöscht.`,{label:"Rückgängig",fn:()=>{stock.splice(idx,0,x);save()}})}});
 $("addStockBtn").onclick=()=>openStockForm();
-function openStockForm(x=null){const places=[...new Set([...PLACES,...(x&&x.place?[x.place]:[])])];
-$("modal").innerHTML=`${closeBtn}<h2>${x?"Vorrat bearbeiten":"Vorrat hinzufügen"}</h2><form id="stockForm"><label for="fName">Produkt</label><input id="fName" value="${esc(x?.name||"")}" placeholder="z. B. Hähnchenbrust" required><div class="formgrid"><div><label for="fQty">Menge</label><input id="fQty" value="${esc(x?.qty??"1 Packung")}" placeholder="z. B. 200 g"></div><div><label for="fPlace">Lagerort</label><select id="fPlace">${places.map(p=>`<option ${(x?.place||"Vorrat")===p?"selected":""}>${esc(p)}</option>`).join("")}</select></div></div><p class="meta">Tipp: Mengen kannst du später direkt in der Vorratsliste ändern. „0“ = aufgebraucht.</p><button class="primary" type="submit">Speichern</button></form>`;showModal();
-$("stockForm").onsubmit=e=>{e.preventDefault();const name=$("fName").value.trim();if(!name){toast("Bitte einen Produktnamen eingeben.");return}const data={name,qty:$("fQty").value.trim(),place:$("fPlace").value};
+function openStockForm(x=null){const places=[...new Set([...PLACES,...(x&&x.place?[x.place]:[])])],unit=x?.unit||"Stück";
+$("modal").innerHTML=`${closeBtn}<h2>${x?"Vorrat bearbeiten":"Vorrat hinzufügen"}</h2><form id="stockForm" novalidate><label for="fName">Produkt</label><input id="fName" value="${esc(x?.name||"")}" placeholder="z. B. Hähnchenbrust" required><div class="formgrid"><div><label for="fQty">Menge</label><input id="fQty" type="text" inputmode="decimal" autocomplete="off" value="${x?(x.unit==="vorhanden"?"":fmtQty(x.qty)):"1"}" placeholder="z. B. 1,5" ${unit==="vorhanden"?"disabled":""}></div><div><label for="fUnit">Einheit</label><select id="fUnit">${STOCK_UNITS.map(u=>`<option ${u===unit?"selected":""}>${u}</option>`).join("")}</select></div><div><label for="fPlace">Lagerort</label><select id="fPlace">${places.map(p=>`<option ${(x?.place||"Vorrat")===p?"selected":""}>${esc(p)}</option>`).join("")}</select></div><div><label for="fNote">Notiz (optional)</label><input id="fNote" value="${esc(x?.note||"")}" placeholder="z. B. Vollkorn"></div></div><p class="meta">Kommazahlen sind erlaubt (z. B. 0,5 kg). Menge 0 = aufgebraucht. „vorhanden“ für Dinge ohne Mengenangabe wie Öl oder Gewürze.</p><button class="primary" type="submit">Speichern</button></form>`;showModal();
+$("fUnit").onchange=()=>{const v=$("fUnit").value==="vorhanden";$("fQty").disabled=v;if(v)$("fQty").value="";else if(!$("fQty").value)$("fQty").value="1"};
+$("stockForm").onsubmit=e=>{e.preventDefault();const name=$("fName").value.trim();if(!name){toast("Bitte einen Produktnamen eingeben.");$("fName").focus();return}
+const u=$("fUnit").value,n=u==="vorhanden"?null:parseQtyInput($("fQty").value);if(u!=="vorhanden"&&n==null){toast("Bitte eine gültige Menge eingeben, z. B. 1,5");$("fQty").focus();return}
+const data={name,qty:n,unit:u,note:$("fNote").value.trim(),place:$("fPlace").value};
 if(x){Object.assign(x,data)}else{const dup=stock.find(s=>norm(s.name)===norm(name));if(dup){Object.assign(dup,data)}else stock.push({id:newId(),...data})}closeModal();save();toast("Vorrat gespeichert.")};
 if(!x)setTimeout(()=>$("fName").focus(),50)}
 
@@ -447,10 +466,13 @@ shopping.push({id:newId(),item,amount,from:"Manuell hinzugefügt",done:false});$
 $("addShopBtn").onclick=addShop;
 $("shopInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addShop()}});
 $("clearCheckedBtn").onclick=()=>{const before=shopping.slice();shopping=shopping.filter(x=>!x.done);save();toast("Erledigte entfernt.",{label:"Rückgängig",fn:()=>{shopping=before;save()}})};
-$("toStockBtn").onclick=()=>{const done=shopping.filter(x=>x.done);if(!done.length)return;let n=0;
-done.forEach(x=>{const ex=stock.find(s=>nameMatch(s.name,x.item));const qty=/^\d/.test(x.amount)&&!/(el|tl|prise|handvoll)\b/i.test(x.amount)?x.amount.replace(/\s*\(.*?\)\s*/g,"").trim():"1 Packung";
-if(ex){if(isEmptyQty(ex.qty))ex.qty=qty;else ex.qty=ex.qty+" + "+qty}else stock.push({id:newId(),name:x.item,qty,place:"Frisch"});n++});
-shopping=shopping.filter(x=>!x.done);save();toast(`${n} Artikel in den Vorrat übernommen – Mengen bei Bedarf anpassen.`)};
+const UNIT_FACTOR={g:["g",1],kg:["g",1000],ml:["ml",1],l:["ml",1000]};
+function addToStock(ex,qty,unit){if(isOut(ex)||ex.unit==="vorhanden"&&unit!=="vorhanden"){ex.qty=qty;ex.unit=unit;return true}if(ex.unit===unit){ex.qty=+(ex.qty+qty).toFixed(3);return true}
+const a=UNIT_FACTOR[ex.unit],b=UNIT_FACTOR[unit];if(a&&b&&a[0]===b[0]){ex.qty=+(ex.qty+qty*b[1]/a[1]).toFixed(3);return true}return false}
+$("toStockBtn").onclick=()=>{const done=shopping.filter(x=>x.done);if(!done.length)return;let n=0,mixed=[];
+done.forEach(x=>{const pa=parseAmount(x.amount);let unit=stockUnitOf(pa.unit),qty=pa.qty;if(qty==null||!unit||unit==="EL"||unit==="TL"){if(qty!=null&&!pa.unit){unit="Stück"}else{qty=1;unit="Packung"}}if(pa.qtyMax!=null)qty=pa.qtyMax;
+const ex=stock.find(s=>nameMatch(s.name,x.item));if(ex){if(!addToStock(ex,qty,unit))mixed.push(ex.name)}else stock.push({id:newId(),name:x.item,qty,unit,note:"",place:"Frisch"});n++});
+shopping=shopping.filter(x=>!x.done);save();toast(`${n} Artikel in den Vorrat übernommen${mixed.length?` – bei ${mixed.join(", ")} passt die Einheit nicht, bitte Menge prüfen`:" – Mengen bei Bedarf anpassen"}.`)};
 $("copyShopBtn").onclick=async()=>{const open=shopping.filter(x=>!x.done);if(!open.length){toast("Keine offenen Artikel.");return}
 const text="Einkaufsliste:\n"+open.map(x=>"• "+x.item+(x.amount?" ("+x.amount+")":"")).join("\n");
 try{if(navigator.share){await navigator.share({title:"Einkaufsliste",text});return}}catch(e){if(e.name==="AbortError")return}
