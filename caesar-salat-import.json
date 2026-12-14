@@ -1,0 +1,53 @@
+{
+  "format": "mein-kochbuch-rezepte",
+  "version": 1,
+  "recipes": [
+    {
+      "id": "kb-caesar-001",
+      "title": "Caesar Salad mit Hähnchen",
+      "source": {
+        "name": "Eigenes Rezept",
+        "url": ""
+      },
+      "verification": {
+        "verified": false,
+        "checkedAt": "2026-12-14",
+        "note": "Eigenes Rezept – keine externe Quelle"
+      },
+      "category": "Hähnchen",
+      "emoji": "🥗",
+      "servings": 1,
+      "prepTime": 5,
+      "cookTime": 10,
+      "totalTime": 15,
+      "nutrition": {
+        "kcal": 470,
+        "protein": 44,
+        "carbs": 15,
+        "fat": 24,
+        "fiber": 3
+      },
+      "nutritionSource": "berechnet",
+      "tags": ["Feierabend", "eiweißreich", "Abendessen", "schnell"],
+      "ingredients": [
+        { "name": "Romanasalat", "amount": 150, "unit": "g", "note": "oder Kopfsalat" },
+        { "name": "Hähnchenbrustfilet", "amount": 150, "unit": "g" },
+        { "name": "Olivenöl", "amount": 1, "unit": "TL" },
+        { "name": "Caesar-Dressing", "amount": 1.5, "unit": "EL", "note": "Fertigdressing, z. B. von Rewe" },
+        { "name": "Joghurt", "amount": 1.5, "unit": "EL", "note": "zum Strecken des Dressings" },
+        { "name": "Parmesan", "amount": 15, "unit": "g", "note": "gehobelt" },
+        { "name": "Kräutercroutons", "amount": 15, "unit": "g" },
+        { "name": "Kirschtomaten", "amount": "4-5", "unit": "", "note": "halbiert", "optional": true },
+        { "name": "Salz und Pfeffer", "amount": null, "unit": "", "note": "nach Geschmack" }
+      ],
+      "steps": [
+        { "text": "Hähnchen salzen und pfeffern und in einer Pfanne mit Olivenöl von beiden Seiten goldbraun braten, bis es durchgegart ist.", "minutes": 10 },
+        { "text": "Währenddessen den Salat waschen, trocken schleudern und in mundgerechte Stücke zupfen.", "minutes": 3 },
+        { "text": "Caesar-Dressing und Joghurt glatt verrühren." },
+        { "text": "Hähnchen kurz ruhen lassen und in Streifen schneiden." },
+        { "text": "Salat mit dem Dressing mischen, Hähnchen, Parmesan, Croutons und nach Wunsch Tomaten darauf verteilen. Sofort servieren, damit die Croutons knusprig bleiben." }
+      ],
+      "notes": "Dressing halb mit Joghurt gestreckt: spart rund die Hälfte der Dressing-Kalorien. Ohne Hähnchen ca. 280 kcal und 10 g Protein. Nährwerte grob berechnet; das Fertigdressing je nach Marke anpassen."
+    }
+  ]
+}
