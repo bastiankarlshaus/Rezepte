@@ -1,0 +1,86 @@
+{
+  "format": "mein-kochbuch-rezepte",
+  "version": 1,
+  "recipes": [
+    {
+      "id": "kb-asia-lachs-001",
+      "title": "Lachs-Reis-Bowl mit asiatischem Gurkensalat",
+      "source": { "name": "Eigenes Rezept", "url": "" },
+      "verification": { "verified": false, "checkedAt": "2026-12-15", "note": "Eigenes Rezept – keine externe Quelle" },
+      "category": "Fisch / Asiatisch",
+      "emoji": "🍣",
+      "servings": 1,
+      "prepTime": 10,
+      "cookTime": 15,
+      "totalTime": 25,
+      "nutrition": { "kcal": 610, "protein": 32, "carbs": 52, "fat": 27, "fiber": 3 },
+      "nutritionSource": "berechnet",
+      "tags": ["Feierabend", "Asiatisch", "Omega-3", "warm"],
+      "ingredients": [
+        { "name": "Salatgurke", "amount": 0.5, "unit": "Stück" },
+        { "name": "Salz", "amount": 1, "unit": "Prise", "note": "für die Gurke" },
+        { "name": "Sojasauce", "amount": 1, "unit": "EL", "note": "plus 1 TL für den Lachs" },
+        { "name": "Reisessig", "amount": 0.5, "unit": "EL", "note": "ersatzweise heller Essig" },
+        { "name": "Sesamöl", "amount": 1, "unit": "TL" },
+        { "name": "Zucker", "amount": 0.5, "unit": "TL" },
+        { "name": "Knoblauch", "amount": 0.5, "unit": "Zehe", "note": "fein gehackt" },
+        { "name": "Sesam", "amount": 1, "unit": "TL", "note": "geröstet" },
+        { "name": "Chiliflocken", "amount": null, "unit": "", "note": "nach Geschmack", "optional": true },
+        { "name": "Frühlingszwiebel", "amount": 1, "unit": "Stück", "note": "in Ringen", "optional": true },
+        { "name": "Basmatireis", "amount": 60, "unit": "g", "note": "trocken" },
+        { "name": "Lachsfilet", "amount": 125, "unit": "g", "note": "mit oder ohne Haut, TK aufgetaut geht auch" },
+        { "name": "Öl", "amount": 1, "unit": "TL", "note": "zum Braten" }
+      ],
+      "steps": [
+        { "text": "Reis nach Packungsangabe kochen.", "minutes": 15 },
+        { "text": "Gurke längs halbieren, mit dem Messerrücken leicht andrücken und in schräge Stücke schneiden. Salzen und ca. 10 Minuten ziehen lassen.", "minutes": 10 },
+        { "text": "Sojasauce, Reisessig, Sesamöl, Zucker und Knoblauch verrühren." },
+        { "text": "Lachs trocken tupfen und in Öl zuerst auf der Hautseite, dann kurz von der anderen Seite braten. Zum Schluss mit 1 TL Sojasauce glasieren.", "minutes": 8 },
+        { "text": "Wasser von der Gurke abgießen, mit dem Dressing mischen und mit Sesam, nach Wunsch Chili und Frühlingszwiebel bestreuen." },
+        { "text": "Reis in eine Schüssel geben, Lachs und Gurkensalat daneben anrichten." }
+      ],
+      "notes": "Der Gurkensalat schmeckt auch allein als Beilage. Je länger er im Dressing zieht, desto weicher wird die Gurke; am besten frisch essen."
+    },
+    {
+      "id": "kb-asia-tofu-001",
+      "title": "Knusprige Tofu-Reis-Bowl mit asiatischem Gurkensalat",
+      "source": { "name": "Eigenes Rezept", "url": "" },
+      "verification": { "verified": false, "checkedAt": "2026-12-15", "note": "Eigenes Rezept – keine externe Quelle" },
+      "category": "Vegetarisch / Asiatisch",
+      "emoji": "🥒",
+      "servings": 1,
+      "prepTime": 10,
+      "cookTime": 15,
+      "totalTime": 25,
+      "nutrition": { "kcal": 615, "protein": 26, "carbs": 64, "fat": 27, "fiber": 4 },
+      "nutritionSource": "berechnet",
+      "tags": ["Feierabend", "Asiatisch", "vegetarisch", "warm"],
+      "ingredients": [
+        { "name": "Salatgurke", "amount": 0.5, "unit": "Stück" },
+        { "name": "Salz", "amount": 1, "unit": "Prise", "note": "für die Gurke" },
+        { "name": "Sojasauce", "amount": 1, "unit": "EL", "note": "plus 1 TL für den Tofu" },
+        { "name": "Reisessig", "amount": 0.5, "unit": "EL", "note": "ersatzweise heller Essig" },
+        { "name": "Sesamöl", "amount": 1, "unit": "TL" },
+        { "name": "Zucker", "amount": 0.5, "unit": "TL" },
+        { "name": "Knoblauch", "amount": 0.5, "unit": "Zehe", "note": "fein gehackt" },
+        { "name": "Sesam", "amount": 1, "unit": "TL", "note": "geröstet" },
+        { "name": "Chiliflocken", "amount": null, "unit": "", "note": "nach Geschmack", "optional": true },
+        { "name": "Frühlingszwiebel", "amount": 1, "unit": "Stück", "note": "in Ringen", "optional": true },
+        { "name": "Basmatireis", "amount": 60, "unit": "g", "note": "trocken" },
+        { "name": "Tofu", "amount": 150, "unit": "g", "note": "natur, fest – Räuchertofu geht auch" },
+        { "name": "Speisestärke", "amount": 1, "unit": "EL" },
+        { "name": "Öl", "amount": 2, "unit": "TL", "note": "zum Braten" }
+      ],
+      "steps": [
+        { "text": "Reis nach Packungsangabe kochen.", "minutes": 15 },
+        { "text": "Gurke längs halbieren, mit dem Messerrücken leicht andrücken und in schräge Stücke schneiden. Salzen und ca. 10 Minuten ziehen lassen.", "minutes": 10 },
+        { "text": "Sojasauce, Reisessig, Sesamöl, Zucker und Knoblauch verrühren." },
+        { "text": "Tofu gut trocken tupfen, würfeln und in Speisestärke wenden." },
+        { "text": "Tofu in heißem Öl rundherum knusprig braten. Zum Schluss mit 1 TL Sojasauce ablöschen und kurz schwenken.", "minutes": 8 },
+        { "text": "Wasser von der Gurke abgießen, mit dem Dressing mischen und mit Sesam, nach Wunsch Chili und Frühlingszwiebel bestreuen." },
+        { "text": "Reis in eine Schüssel geben, Tofu und Gurkensalat daneben anrichten." }
+      ],
+      "notes": "Mit Räuchertofu braucht es keine Stärke – einfach in Würfeln knusprig anbraten. Der Gurkensalat schmeckt auch allein als Beilage."
+    }
+  ]
+}
