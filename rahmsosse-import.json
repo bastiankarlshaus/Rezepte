@@ -1,0 +1,47 @@
+{
+  "format": "mein-kochbuch-rezepte",
+  "version": 1,
+  "recipes": [
+    {
+      "id": "kb-rahmsosse-001",
+      "title": "Cremige Rahmsoße",
+      "source": {
+        "name": "Instagram-Reel",
+        "url": "https://www.instagram.com/reel/DhKoasrN_MF/"
+      },
+      "verification": {
+        "verified": true,
+        "checkedAt": "2026-12-20",
+        "note": "Abgleich mit Screenshots der Reel-Beschreibung; Mehl-Schritt im Screenshot angeschnitten"
+      },
+      "category": "Soße",
+      "emoji": "🥣",
+      "servings": 4,
+      "prepTime": 5,
+      "cookTime": 20,
+      "totalTime": 25,
+      "nutrition": { "kcal": 225, "protein": 2, "carbs": 5, "fat": 21, "fiber": 0 },
+      "nutritionSource": "berechnet",
+      "tags": ["Weihnachten", "Soße", "Beilage"],
+      "ingredients": [
+        { "name": "Butter", "amount": 30, "unit": "g" },
+        { "name": "Mehl", "amount": 1, "unit": "EL", "note": "leicht gehäuft" },
+        { "name": "Rinder- oder Gemüsebrühe", "amount": 250, "unit": "ml" },
+        { "name": "Schlagsahne", "amount": 200, "unit": "ml" },
+        { "name": "Senf", "amount": 1, "unit": "TL", "note": "mittelscharf" },
+        { "name": "Tomatenmark", "amount": 2, "unit": "EL" },
+        { "name": "Salz und schwarzer Pfeffer", "amount": null, "unit": "", "note": "nach Geschmack" },
+        { "name": "Muskatnuss", "amount": 1, "unit": "Prise" }
+      ],
+      "steps": [
+        { "text": "Butter langsam schmelzen, Tomatenmark hinzugeben und kurz anrösten." },
+        { "text": "Mehl einrühren und leicht anschwitzen." },
+        { "text": "Unter ständigem Rühren die Brühe langsam dazugeben." },
+        { "text": "Sahne und Senf hinzufügen." },
+        { "text": "Bei niedriger Hitze einköcheln lassen.", "minutes": 15 },
+        { "text": "Mit Salz, Pfeffer und Muskat abschmecken." }
+      ],
+      "notes": "Tipp aus dem Original: Die Soße direkt in der Pfanne zubereiten, in der vorher das Fleisch gebraten wurde – der Bratensatz sorgt für einen besonders kräftigen Geschmack."
+    }
+  ]
+}
